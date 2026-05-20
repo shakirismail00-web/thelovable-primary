@@ -20,6 +20,7 @@ import { Route as AuthenticatedDriversRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedCarriersRouteImport } from './routes/_authenticated/carriers'
 import { Route as AuthenticatedLoadsNewRouteImport } from './routes/_authenticated/loads_.new'
+import { Route as AuthenticatedLoadsLoadNumberRouteImport } from './routes/_authenticated/loads_.$loadNumber'
 import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin/users'
 import { Route as AuthenticatedAdminFinanceRouteImport } from './routes/_authenticated/admin/finance'
 
@@ -77,6 +78,12 @@ const AuthenticatedLoadsNewRoute = AuthenticatedLoadsNewRouteImport.update({
   path: '/loads/new',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedLoadsLoadNumberRoute =
+  AuthenticatedLoadsLoadNumberRouteImport.update({
+    id: '/loads_/$loadNumber',
+    path: '/loads/$loadNumber',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedAdminUsersRoute = AuthenticatedAdminUsersRouteImport.update({
   id: '/admin/users',
   path: '/admin/users',
@@ -101,6 +108,7 @@ export interface FileRoutesByFullPath {
   '/shippers': typeof AuthenticatedShippersRoute
   '/admin/finance': typeof AuthenticatedAdminFinanceRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
+  '/loads/$loadNumber': typeof AuthenticatedLoadsLoadNumberRoute
   '/loads/new': typeof AuthenticatedLoadsNewRoute
 }
 export interface FileRoutesByTo {
@@ -115,6 +123,7 @@ export interface FileRoutesByTo {
   '/shippers': typeof AuthenticatedShippersRoute
   '/admin/finance': typeof AuthenticatedAdminFinanceRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
+  '/loads/$loadNumber': typeof AuthenticatedLoadsLoadNumberRoute
   '/loads/new': typeof AuthenticatedLoadsNewRoute
 }
 export interface FileRoutesById {
@@ -131,6 +140,7 @@ export interface FileRoutesById {
   '/_authenticated/shippers': typeof AuthenticatedShippersRoute
   '/_authenticated/admin/finance': typeof AuthenticatedAdminFinanceRoute
   '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
+  '/_authenticated/loads_/$loadNumber': typeof AuthenticatedLoadsLoadNumberRoute
   '/_authenticated/loads_/new': typeof AuthenticatedLoadsNewRoute
 }
 export interface FileRouteTypes {
@@ -147,6 +157,7 @@ export interface FileRouteTypes {
     | '/shippers'
     | '/admin/finance'
     | '/admin/users'
+    | '/loads/$loadNumber'
     | '/loads/new'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -161,6 +172,7 @@ export interface FileRouteTypes {
     | '/shippers'
     | '/admin/finance'
     | '/admin/users'
+    | '/loads/$loadNumber'
     | '/loads/new'
   id:
     | '__root__'
@@ -176,6 +188,7 @@ export interface FileRouteTypes {
     | '/_authenticated/shippers'
     | '/_authenticated/admin/finance'
     | '/_authenticated/admin/users'
+    | '/_authenticated/loads_/$loadNumber'
     | '/_authenticated/loads_/new'
   fileRoutesById: FileRoutesById
 }
@@ -265,6 +278,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedLoadsNewRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/loads_/$loadNumber': {
+      id: '/_authenticated/loads_/$loadNumber'
+      path: '/loads/$loadNumber'
+      fullPath: '/loads/$loadNumber'
+      preLoaderRoute: typeof AuthenticatedLoadsLoadNumberRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/admin/users': {
       id: '/_authenticated/admin/users'
       path: '/admin/users'
@@ -291,6 +311,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedShippersRoute: typeof AuthenticatedShippersRoute
   AuthenticatedAdminFinanceRoute: typeof AuthenticatedAdminFinanceRoute
   AuthenticatedAdminUsersRoute: typeof AuthenticatedAdminUsersRoute
+  AuthenticatedLoadsLoadNumberRoute: typeof AuthenticatedLoadsLoadNumberRoute
   AuthenticatedLoadsNewRoute: typeof AuthenticatedLoadsNewRoute
 }
 
@@ -303,6 +324,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedShippersRoute: AuthenticatedShippersRoute,
   AuthenticatedAdminFinanceRoute: AuthenticatedAdminFinanceRoute,
   AuthenticatedAdminUsersRoute: AuthenticatedAdminUsersRoute,
+  AuthenticatedLoadsLoadNumberRoute: AuthenticatedLoadsLoadNumberRoute,
   AuthenticatedLoadsNewRoute: AuthenticatedLoadsNewRoute,
 }
 
