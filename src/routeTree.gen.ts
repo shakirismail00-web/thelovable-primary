@@ -21,6 +21,7 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedCarriersRouteImport } from './routes/_authenticated/carriers'
 import { Route as AuthenticatedLoadsNewRouteImport } from './routes/_authenticated/loads_.new'
 import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin/users'
+import { Route as AuthenticatedAdminFinanceRouteImport } from './routes/_authenticated/admin/finance'
 
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
@@ -81,6 +82,12 @@ const AuthenticatedAdminUsersRoute = AuthenticatedAdminUsersRouteImport.update({
   path: '/admin/users',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedAdminFinanceRoute =
+  AuthenticatedAdminFinanceRouteImport.update({
+    id: '/admin/finance',
+    path: '/admin/finance',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -92,6 +99,7 @@ export interface FileRoutesByFullPath {
   '/invoices': typeof AuthenticatedInvoicesRoute
   '/loads': typeof AuthenticatedLoadsRoute
   '/shippers': typeof AuthenticatedShippersRoute
+  '/admin/finance': typeof AuthenticatedAdminFinanceRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/loads/new': typeof AuthenticatedLoadsNewRoute
 }
@@ -105,6 +113,7 @@ export interface FileRoutesByTo {
   '/invoices': typeof AuthenticatedInvoicesRoute
   '/loads': typeof AuthenticatedLoadsRoute
   '/shippers': typeof AuthenticatedShippersRoute
+  '/admin/finance': typeof AuthenticatedAdminFinanceRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/loads/new': typeof AuthenticatedLoadsNewRoute
 }
@@ -120,6 +129,7 @@ export interface FileRoutesById {
   '/_authenticated/invoices': typeof AuthenticatedInvoicesRoute
   '/_authenticated/loads': typeof AuthenticatedLoadsRoute
   '/_authenticated/shippers': typeof AuthenticatedShippersRoute
+  '/_authenticated/admin/finance': typeof AuthenticatedAdminFinanceRoute
   '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
   '/_authenticated/loads_/new': typeof AuthenticatedLoadsNewRoute
 }
@@ -135,6 +145,7 @@ export interface FileRouteTypes {
     | '/invoices'
     | '/loads'
     | '/shippers'
+    | '/admin/finance'
     | '/admin/users'
     | '/loads/new'
   fileRoutesByTo: FileRoutesByTo
@@ -148,6 +159,7 @@ export interface FileRouteTypes {
     | '/invoices'
     | '/loads'
     | '/shippers'
+    | '/admin/finance'
     | '/admin/users'
     | '/loads/new'
   id:
@@ -162,6 +174,7 @@ export interface FileRouteTypes {
     | '/_authenticated/invoices'
     | '/_authenticated/loads'
     | '/_authenticated/shippers'
+    | '/_authenticated/admin/finance'
     | '/_authenticated/admin/users'
     | '/_authenticated/loads_/new'
   fileRoutesById: FileRoutesById
@@ -259,6 +272,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminUsersRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/admin/finance': {
+      id: '/_authenticated/admin/finance'
+      path: '/admin/finance'
+      fullPath: '/admin/finance'
+      preLoaderRoute: typeof AuthenticatedAdminFinanceRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
   }
 }
 
@@ -269,6 +289,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedInvoicesRoute: typeof AuthenticatedInvoicesRoute
   AuthenticatedLoadsRoute: typeof AuthenticatedLoadsRoute
   AuthenticatedShippersRoute: typeof AuthenticatedShippersRoute
+  AuthenticatedAdminFinanceRoute: typeof AuthenticatedAdminFinanceRoute
   AuthenticatedAdminUsersRoute: typeof AuthenticatedAdminUsersRoute
   AuthenticatedLoadsNewRoute: typeof AuthenticatedLoadsNewRoute
 }
@@ -280,6 +301,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedInvoicesRoute: AuthenticatedInvoicesRoute,
   AuthenticatedLoadsRoute: AuthenticatedLoadsRoute,
   AuthenticatedShippersRoute: AuthenticatedShippersRoute,
+  AuthenticatedAdminFinanceRoute: AuthenticatedAdminFinanceRoute,
   AuthenticatedAdminUsersRoute: AuthenticatedAdminUsersRoute,
   AuthenticatedLoadsNewRoute: AuthenticatedLoadsNewRoute,
 }
