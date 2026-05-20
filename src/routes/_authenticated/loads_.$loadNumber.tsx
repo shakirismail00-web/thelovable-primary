@@ -344,10 +344,10 @@ function LoadDetailPage() {
             <SelectTrigger className="h-9 w-44"><SelectValue /></SelectTrigger>
             <SelectContent>{STATUSES.map((s) => <SelectItem key={s} value={s}>{s.replace("_", " ")}</SelectItem>)}</SelectContent>
           </Select>
-          <Button variant="outline" size="sm" onClick={() => toast.info("Rate confirmation PDF coming soon")}>
+          <Button variant="outline" size="sm" onClick={() => generateDoc.mutate("rate_confirmation")} disabled={generateDoc.isPending}>
             <FilePlus className="h-4 w-4 mr-1" />Generate Rate Con
           </Button>
-          <Button variant="outline" size="sm" onClick={() => toast.info("BOL PDF coming soon")}>
+          <Button variant="outline" size="sm" onClick={() => generateDoc.mutate("bol")} disabled={generateDoc.isPending}>
             <ClipboardList className="h-4 w-4 mr-1" />Generate BOL
           </Button>
           <Button variant="outline" size="sm" onClick={() => toast.info("Invoice PDF coming soon")}>
