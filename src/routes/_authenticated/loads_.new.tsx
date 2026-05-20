@@ -166,12 +166,17 @@ function NewLoadPage() {
   // 7% quick pay split 3% external / 4% internal). Detention & layover increase
   // gross revenue; lumper / dispatcher commission / manual factoring$ / other
   // are rolled into Other Expenses.
+  const bookedByUser = useMemo(
+    () => (dispatchersQ.data ?? []).find((d) => d.id === (form.booked_by_user_id || user?.id)),
+    [dispatchersQ.data, form.booked_by_user_id, user?.id],
+  );
+  const userCommissionPct = Number(bookedByUser?.commission_pct ?? 0);
+
   const fin = useMemo(() => {
     const num = (v: string) => Number(v) || 0;
     const totalGross = num(form.gross_revenue) + num(form.detention) + num(form.layover);
     const otherExpenses =
       num(form.dispatcher_commission) +
-      num(form.factoring_fee) +
       num(form.lumper_fee) +
       num(form.other_expenses);
     return computeFinancials({
@@ -182,6 +187,8 @@ function NewLoadPage() {
       miles: num(form.total_miles),
     }, rates);
   }, [form, rates]);
+
+  const userCommission = (Number(form.dispatcher_commission) || 0) * (userCommissionPct / 100);
 
   const create = useMutation({
     mutationFn: async () => {
