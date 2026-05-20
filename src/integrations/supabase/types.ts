@@ -153,6 +153,36 @@ export type Database = {
           },
         ]
       }
+      finance_settings: {
+        Row: {
+          id: boolean
+          quick_pay_company_share: number
+          quick_pay_factoring_share: number
+          quick_pay_rate: number
+          standard_factoring_rate: number
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          id?: boolean
+          quick_pay_company_share?: number
+          quick_pay_factoring_share?: number
+          quick_pay_rate?: number
+          standard_factoring_rate?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          id?: boolean
+          quick_pay_company_share?: number
+          quick_pay_factoring_share?: number
+          quick_pay_rate?: number
+          standard_factoring_rate?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       invoices: {
         Row: {
           amount: number

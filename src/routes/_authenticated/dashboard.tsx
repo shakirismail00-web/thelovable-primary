@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { fmtUSD, fmtNum, exportCsv } from "@/lib/format";
 import { computeFinancials } from "@/lib/finance";
+import { useFinanceRates } from "@/hooks/use-finance-settings";
 import {
   Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
@@ -29,6 +30,7 @@ type Load = {
 
 function Dashboard() {
   const { isSuperAdmin, user } = useAuth();
+  const rates = useFinanceRates();
   const [days, setDays] = useState("30");
   const [dispatcher, setDispatcher] = useState<string>("all");
   const [customer, setCustomer] = useState("");
@@ -77,7 +79,7 @@ function Dashboard() {
       carrierPay: Number(l.carrier_pay || 0),
       otherExpenses: Number(l.other_expenses || 0),
       quickPay: !!l.quick_pay,
-    }));
+    }, rates));
     const gross = breakdowns.reduce((a, b) => a + b.grossRevenue, 0);
     const net = breakdowns.reduce((a, b) => a + b.netProfit, 0);
     const expenses = gross - net;
@@ -88,7 +90,7 @@ function Dashboard() {
       .filter((l) => l.status === "delivered")
       .reduce((a, l) => a + Number(l.gross_revenue || 0), 0);
     return { gross, net, expenses, margin, active, completed, pendingPayments, total: loads.length };
-  }, [loads]);
+  }, [loads, rates]);
 
   const trend = useMemo(() => {
     const buckets = new Map<string, { date: string; revenue: number; profit: number }>();
@@ -100,13 +102,13 @@ function Dashboard() {
         carrierPay: Number(l.carrier_pay || 0),
         otherExpenses: Number(l.other_expenses || 0),
         quickPay: !!l.quick_pay,
-      });
+      }, rates);
       b.revenue += f.grossRevenue;
       b.profit += f.netProfit;
       buckets.set(k, b);
     });
     return Array.from(buckets.values()).sort((a, b) => a.date.localeCompare(b.date));
-  }, [loads]);
+  }, [loads, rates]);
 
   const byStatus = useMemo(() => {
     const counts: Record<string, number> = {};
@@ -125,7 +127,7 @@ function Dashboard() {
         carrierPay: Number(l.carrier_pay || 0),
         otherExpenses: Number(l.other_expenses || 0),
         quickPay: !!l.quick_pay,
-      });
+      }, rates);
       e.revenue += f.grossRevenue;
       e.profit += f.netProfit;
       e.loads += 1;
@@ -135,7 +137,7 @@ function Dashboard() {
     return Array.from(map.values())
       .map((r) => ({ ...r, name: profiles.find((p) => p.id === r.id)?.full_name || profiles.find((p) => p.id === r.id)?.email || "Unknown" }))
       .sort((a, b) => b.profit - a.profit);
-  }, [loads, isSuperAdmin, profilesQuery.data]);
+  }, [loads, isSuperAdmin, profilesQuery.data, rates]);
 
   const PIE_COLORS = ["oklch(0.68 0.18 38)", "oklch(0.7 0.16 155)", "oklch(0.7 0.14 220)", "oklch(0.8 0.16 85)", "oklch(0.6 0.2 320)"];
 

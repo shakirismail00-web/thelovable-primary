@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { StatusPill } from "@/components/StatusPill";
 import { fmtUSD } from "@/lib/format";
 import { computeFinancials } from "@/lib/finance";
+import { useFinanceRates } from "@/hooks/use-finance-settings";
 import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -20,6 +21,7 @@ const STATUSES = ["pending", "booked", "in_transit", "delivered", "tonu", "cance
 
 function LoadsPage() {
   const { isSuperAdmin } = useAuth();
+  const rates = useFinanceRates();
   const qc = useQueryClient();
 
   const loadsQ = useQuery({
@@ -94,7 +96,7 @@ function LoadsPage() {
                     carrierPay: Number(l.carrier_pay || 0),
                     otherExpenses: Number(l.other_expenses || 0),
                     quickPay: !!(l as { quick_pay?: boolean | null }).quick_pay,
-                  });
+                  }, rates);
                   const profit = fin.netProfit;
                   const bookedBy = (l as { booked_by_user_id?: string | null }).booked_by_user_id;
                   return (

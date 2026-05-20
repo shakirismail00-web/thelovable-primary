@@ -14,6 +14,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { SearchableCombobox } from "@/components/SearchableCombobox";
 import { fmtUSD } from "@/lib/format";
 import { computeFinancials } from "@/lib/finance";
+import { useFinanceRates } from "@/hooks/use-finance-settings";
 import { ArrowLeft, Save, X, Truck, Package, Building2, User, DollarSign, Wrench, MapPin } from "lucide-react";
 import { toast } from "sonner";
 
@@ -107,6 +108,7 @@ const DRAFT_KEY = "stellarship.newload.draft";
 
 function NewLoadPage() {
   const { user, isSuperAdmin } = useAuth();
+  const rates = useFinanceRates();
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [tab, setTab] = useState("details");
@@ -179,8 +181,8 @@ function NewLoadPage() {
       otherExpenses,
       quickPay: form.quick_pay,
       miles: num(form.total_miles),
-    });
-  }, [form]);
+    }, rates);
+  }, [form, rates]);
 
   const create = useMutation({
     mutationFn: async () => {
@@ -536,12 +538,12 @@ function NewLoadPage() {
                       <Calc label="Gross Revenue" value={fmtUSD(fin.grossRevenue)} />
                       <Calc label="Carrier Pay" value={fmtUSD(fin.carrierPay)} />
                       <Calc label="Gross Margin" value={fmtUSD(fin.grossMargin)} />
-                      <Calc label="Standard Factoring (2%)" value={`− ${fmtUSD(fin.standardFactoringFee)}`} tone="bad" />
+                      <Calc label={`Standard Factoring (${(rates.standardFactoringRate * 100).toFixed(2)}%)`} value={`− ${fmtUSD(fin.standardFactoringFee)}`} tone="bad" />
                       {fin.quickPayApplied && (
                         <>
-                          <Calc label="Quick Pay (7%)" value={`− ${fmtUSD(fin.quickPayDeduction)}`} tone="bad" />
-                          <Calc label="QP Factoring Share (3%)" value={fmtUSD(fin.quickPayFactoringShare)} />
-                          <Calc label="Company QP Profit (4%)" value={`+ ${fmtUSD(fin.quickPayCompanyShare)}`} tone="good" />
+                          <Calc label={`Quick Pay (${(rates.quickPayRate * 100).toFixed(2)}%)`} value={`− ${fmtUSD(fin.quickPayDeduction)}`} tone="bad" />
+                          <Calc label={`QP Factoring Share (${(rates.quickPayFactoringShare * 100).toFixed(2)}%)`} value={fmtUSD(fin.quickPayFactoringShare)} />
+                          <Calc label={`Company QP Profit (${(rates.quickPayCompanyShare * 100).toFixed(2)}%)`} value={`+ ${fmtUSD(fin.quickPayCompanyShare)}`} tone="good" />
                           <Calc label="Final Carrier Pay" value={fmtUSD(fin.finalCarrierPay)} />
                         </>
                       )}

@@ -1,7 +1,7 @@
 import { createFileRoute, redirect, Outlet, Link, useRouterState, useNavigate } from "@tanstack/react-router";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
-import { Truck, LayoutDashboard, Package, Users, Building2, FileText, Shield, LogOut, UserCog } from "lucide-react";
+import { Truck, LayoutDashboard, Package, Users, Building2, FileText, Shield, LogOut, UserCog, Percent } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated")({
@@ -83,6 +83,17 @@ function AuthedLayout() {
               >
                 <UserCog className="h-4 w-4" />
                 Users
+              </Link>
+              <Link
+                to="/admin/finance"
+                className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors ${
+                  path.startsWith("/admin/finance")
+                    ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                    : "text-sidebar-foreground/80 hover:bg-sidebar-accent/60"
+                }`}
+              >
+                <Percent className="h-4 w-4" />
+                Accounts Settings
               </Link>
             </>
           )}
