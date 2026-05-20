@@ -19,6 +19,7 @@ import { Route as AuthenticatedInvoicesRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedDriversRouteImport } from './routes/_authenticated/drivers'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedCarriersRouteImport } from './routes/_authenticated/carriers'
+import { Route as AuthenticatedLoadsNewRouteImport } from './routes/_authenticated/loads.new'
 import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin/users'
 
 const SignupRoute = SignupRouteImport.update({
@@ -70,6 +71,11 @@ const AuthenticatedCarriersRoute = AuthenticatedCarriersRouteImport.update({
   path: '/carriers',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedLoadsNewRoute = AuthenticatedLoadsNewRouteImport.update({
+  id: '/new',
+  path: '/new',
+  getParentRoute: () => AuthenticatedLoadsRoute,
+} as any)
 const AuthenticatedAdminUsersRoute = AuthenticatedAdminUsersRouteImport.update({
   id: '/admin/users',
   path: '/admin/users',
@@ -84,9 +90,10 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/drivers': typeof AuthenticatedDriversRoute
   '/invoices': typeof AuthenticatedInvoicesRoute
-  '/loads': typeof AuthenticatedLoadsRoute
+  '/loads': typeof AuthenticatedLoadsRouteWithChildren
   '/shippers': typeof AuthenticatedShippersRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
+  '/loads/new': typeof AuthenticatedLoadsNewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -96,9 +103,10 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/drivers': typeof AuthenticatedDriversRoute
   '/invoices': typeof AuthenticatedInvoicesRoute
-  '/loads': typeof AuthenticatedLoadsRoute
+  '/loads': typeof AuthenticatedLoadsRouteWithChildren
   '/shippers': typeof AuthenticatedShippersRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
+  '/loads/new': typeof AuthenticatedLoadsNewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -110,9 +118,10 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/drivers': typeof AuthenticatedDriversRoute
   '/_authenticated/invoices': typeof AuthenticatedInvoicesRoute
-  '/_authenticated/loads': typeof AuthenticatedLoadsRoute
+  '/_authenticated/loads': typeof AuthenticatedLoadsRouteWithChildren
   '/_authenticated/shippers': typeof AuthenticatedShippersRoute
   '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
+  '/_authenticated/loads/new': typeof AuthenticatedLoadsNewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -127,6 +136,7 @@ export interface FileRouteTypes {
     | '/loads'
     | '/shippers'
     | '/admin/users'
+    | '/loads/new'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -139,6 +149,7 @@ export interface FileRouteTypes {
     | '/loads'
     | '/shippers'
     | '/admin/users'
+    | '/loads/new'
   id:
     | '__root__'
     | '/'
@@ -152,6 +163,7 @@ export interface FileRouteTypes {
     | '/_authenticated/loads'
     | '/_authenticated/shippers'
     | '/_authenticated/admin/users'
+    | '/_authenticated/loads/new'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -233,6 +245,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCarriersRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/loads/new': {
+      id: '/_authenticated/loads/new'
+      path: '/new'
+      fullPath: '/loads/new'
+      preLoaderRoute: typeof AuthenticatedLoadsNewRouteImport
+      parentRoute: typeof AuthenticatedLoadsRoute
+    }
     '/_authenticated/admin/users': {
       id: '/_authenticated/admin/users'
       path: '/admin/users'
@@ -243,12 +262,23 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthenticatedLoadsRouteChildren {
+  AuthenticatedLoadsNewRoute: typeof AuthenticatedLoadsNewRoute
+}
+
+const AuthenticatedLoadsRouteChildren: AuthenticatedLoadsRouteChildren = {
+  AuthenticatedLoadsNewRoute: AuthenticatedLoadsNewRoute,
+}
+
+const AuthenticatedLoadsRouteWithChildren =
+  AuthenticatedLoadsRoute._addFileChildren(AuthenticatedLoadsRouteChildren)
+
 interface AuthenticatedRouteChildren {
   AuthenticatedCarriersRoute: typeof AuthenticatedCarriersRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedDriversRoute: typeof AuthenticatedDriversRoute
   AuthenticatedInvoicesRoute: typeof AuthenticatedInvoicesRoute
-  AuthenticatedLoadsRoute: typeof AuthenticatedLoadsRoute
+  AuthenticatedLoadsRoute: typeof AuthenticatedLoadsRouteWithChildren
   AuthenticatedShippersRoute: typeof AuthenticatedShippersRoute
   AuthenticatedAdminUsersRoute: typeof AuthenticatedAdminUsersRoute
 }
@@ -258,7 +288,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedDriversRoute: AuthenticatedDriversRoute,
   AuthenticatedInvoicesRoute: AuthenticatedInvoicesRoute,
-  AuthenticatedLoadsRoute: AuthenticatedLoadsRoute,
+  AuthenticatedLoadsRoute: AuthenticatedLoadsRouteWithChildren,
   AuthenticatedShippersRoute: AuthenticatedShippersRoute,
   AuthenticatedAdminUsersRoute: AuthenticatedAdminUsersRoute,
 }

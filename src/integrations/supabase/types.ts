@@ -51,6 +51,8 @@ export type Database = {
       }
       carriers: {
         Row: {
+          carrier_phone: string | null
+          compliance_status: string | null
           contact_email: string | null
           contact_name: string | null
           contact_phone: string | null
@@ -58,12 +60,15 @@ export type Database = {
           created_by: string | null
           dot_number: string | null
           id: string
+          insurance_expiry: string | null
           mc_number: string | null
           name: string
           notes: string | null
           status: Database["public"]["Enums"]["partner_status"]
         }
         Insert: {
+          carrier_phone?: string | null
+          compliance_status?: string | null
           contact_email?: string | null
           contact_name?: string | null
           contact_phone?: string | null
@@ -71,12 +76,15 @@ export type Database = {
           created_by?: string | null
           dot_number?: string | null
           id?: string
+          insurance_expiry?: string | null
           mc_number?: string | null
           name: string
           notes?: string | null
           status?: Database["public"]["Enums"]["partner_status"]
         }
         Update: {
+          carrier_phone?: string | null
+          compliance_status?: string | null
           contact_email?: string | null
           contact_name?: string | null
           contact_phone?: string | null
@@ -84,6 +92,7 @@ export type Database = {
           created_by?: string | null
           dot_number?: string | null
           id?: string
+          insurance_expiry?: string | null
           mc_number?: string | null
           name?: string
           notes?: string | null
@@ -96,34 +105,43 @@ export type Database = {
           assigned_dispatcher_id: string
           carrier_id: string | null
           created_at: string
+          current_location: string | null
           email: string | null
           id: string
           license_number: string | null
           name: string
           phone: string | null
           status: string
+          trailer_number: string | null
+          truck_number: string | null
         }
         Insert: {
           assigned_dispatcher_id: string
           carrier_id?: string | null
           created_at?: string
+          current_location?: string | null
           email?: string | null
           id?: string
           license_number?: string | null
           name: string
           phone?: string | null
           status?: string
+          trailer_number?: string | null
+          truck_number?: string | null
         }
         Update: {
           assigned_dispatcher_id?: string
           carrier_id?: string | null
           created_at?: string
+          current_location?: string | null
           email?: string | null
           id?: string
           license_number?: string | null
           name?: string
           phone?: string | null
           status?: string
+          trailer_number?: string | null
+          truck_number?: string | null
         }
         Relationships: [
           {
@@ -173,63 +191,252 @@ export type Database = {
           },
         ]
       }
-      loads: {
+      load_activity_log: {
+        Row: {
+          action: string
+          actor_user_id: string | null
+          assigned_dispatcher_id: string | null
+          created_at: string
+          field_changed: string | null
+          id: string
+          load_id: string
+          new_value: string | null
+          old_value: string | null
+        }
+        Insert: {
+          action: string
+          actor_user_id?: string | null
+          assigned_dispatcher_id?: string | null
+          created_at?: string
+          field_changed?: string | null
+          id?: string
+          load_id: string
+          new_value?: string | null
+          old_value?: string | null
+        }
+        Update: {
+          action?: string
+          actor_user_id?: string | null
+          assigned_dispatcher_id?: string | null
+          created_at?: string
+          field_changed?: string | null
+          id?: string
+          load_id?: string
+          new_value?: string | null
+          old_value?: string | null
+        }
+        Relationships: []
+      }
+      load_documents: {
         Row: {
           assigned_dispatcher_id: string
-          carrier_id: string | null
-          carrier_pay: number
           created_at: string
-          customer_name: string | null
-          delivery_date: string | null
-          destination: string | null
-          driver_id: string | null
-          gross_revenue: number
+          file_name: string | null
+          file_path: string
           id: string
-          load_number: string
-          notes: string | null
-          origin: string | null
-          other_expenses: number
-          pickup_date: string | null
-          shipper_id: string | null
-          status: Database["public"]["Enums"]["load_status"]
+          load_id: string
+          type: Database["public"]["Enums"]["load_document_type"]
+          uploaded_by: string | null
         }
         Insert: {
           assigned_dispatcher_id: string
-          carrier_id?: string | null
-          carrier_pay?: number
           created_at?: string
-          customer_name?: string | null
-          delivery_date?: string | null
-          destination?: string | null
-          driver_id?: string | null
-          gross_revenue?: number
+          file_name?: string | null
+          file_path: string
           id?: string
-          load_number: string
-          notes?: string | null
-          origin?: string | null
-          other_expenses?: number
-          pickup_date?: string | null
-          shipper_id?: string | null
-          status?: Database["public"]["Enums"]["load_status"]
+          load_id: string
+          type?: Database["public"]["Enums"]["load_document_type"]
+          uploaded_by?: string | null
         }
         Update: {
           assigned_dispatcher_id?: string
+          created_at?: string
+          file_name?: string | null
+          file_path?: string
+          id?: string
+          load_id?: string
+          type?: Database["public"]["Enums"]["load_document_type"]
+          uploaded_by?: string | null
+        }
+        Relationships: []
+      }
+      loads: {
+        Row: {
+          assigned_dispatcher_id: string
+          booked_by_user_id: string | null
+          carrier_id: string | null
+          carrier_pay: number
+          commodity: string | null
+          created_at: string
+          created_by_user_id: string | null
+          customer_name: string | null
+          delivery_address: string | null
+          delivery_appointment_type: string | null
+          delivery_date: string | null
+          delivery_instructions: string | null
+          delivery_time: string | null
+          destination: string | null
+          detention: number | null
+          dimensions: string | null
+          dispatcher_commission: number | null
+          driver_id: string | null
+          driver_instructions: string | null
+          equipment_notes: string | null
+          factoring_fee: number | null
+          freight_class: string | null
+          gross_revenue: number
+          hazmat: boolean | null
+          hazmat_class: string | null
+          id: string
+          internal_notes: string | null
+          invoice_status: string | null
+          last_updated_by_user_id: string | null
+          layover: number | null
+          load_number: string
+          load_value: number | null
+          lumper_fee: number | null
+          notes: string | null
+          origin: string | null
+          other_expenses: number
+          pallet_count: number | null
+          payment_status: string | null
+          pickup_address: string | null
+          pickup_appointment_type: string | null
+          pickup_date: string | null
+          pickup_instructions: string | null
+          pickup_time: string | null
+          piece_count: number | null
+          quick_pay: boolean | null
+          quick_pay_fee: number | null
+          receiver_company: string | null
+          receiver_contact: string | null
+          receiver_phone: string | null
+          shipper_id: string | null
+          special_handling: string | null
+          status: Database["public"]["Enums"]["load_status"]
+          temperature_controlled: boolean | null
+          total_miles: number | null
+          truck_type: Database["public"]["Enums"]["truck_type"] | null
+          updated_at: string
+          weight_lbs: number | null
+        }
+        Insert: {
+          assigned_dispatcher_id: string
+          booked_by_user_id?: string | null
           carrier_id?: string | null
           carrier_pay?: number
+          commodity?: string | null
           created_at?: string
+          created_by_user_id?: string | null
           customer_name?: string | null
+          delivery_address?: string | null
+          delivery_appointment_type?: string | null
           delivery_date?: string | null
+          delivery_instructions?: string | null
+          delivery_time?: string | null
           destination?: string | null
+          detention?: number | null
+          dimensions?: string | null
+          dispatcher_commission?: number | null
           driver_id?: string | null
+          driver_instructions?: string | null
+          equipment_notes?: string | null
+          factoring_fee?: number | null
+          freight_class?: string | null
           gross_revenue?: number
+          hazmat?: boolean | null
+          hazmat_class?: string | null
           id?: string
-          load_number?: string
+          internal_notes?: string | null
+          invoice_status?: string | null
+          last_updated_by_user_id?: string | null
+          layover?: number | null
+          load_number: string
+          load_value?: number | null
+          lumper_fee?: number | null
           notes?: string | null
           origin?: string | null
           other_expenses?: number
+          pallet_count?: number | null
+          payment_status?: string | null
+          pickup_address?: string | null
+          pickup_appointment_type?: string | null
           pickup_date?: string | null
+          pickup_instructions?: string | null
+          pickup_time?: string | null
+          piece_count?: number | null
+          quick_pay?: boolean | null
+          quick_pay_fee?: number | null
+          receiver_company?: string | null
+          receiver_contact?: string | null
+          receiver_phone?: string | null
           shipper_id?: string | null
+          special_handling?: string | null
           status?: Database["public"]["Enums"]["load_status"]
+          temperature_controlled?: boolean | null
+          total_miles?: number | null
+          truck_type?: Database["public"]["Enums"]["truck_type"] | null
+          updated_at?: string
+          weight_lbs?: number | null
+        }
+        Update: {
+          assigned_dispatcher_id?: string
+          booked_by_user_id?: string | null
+          carrier_id?: string | null
+          carrier_pay?: number
+          commodity?: string | null
+          created_at?: string
+          created_by_user_id?: string | null
+          customer_name?: string | null
+          delivery_address?: string | null
+          delivery_appointment_type?: string | null
+          delivery_date?: string | null
+          delivery_instructions?: string | null
+          delivery_time?: string | null
+          destination?: string | null
+          detention?: number | null
+          dimensions?: string | null
+          dispatcher_commission?: number | null
+          driver_id?: string | null
+          driver_instructions?: string | null
+          equipment_notes?: string | null
+          factoring_fee?: number | null
+          freight_class?: string | null
+          gross_revenue?: number
+          hazmat?: boolean | null
+          hazmat_class?: string | null
+          id?: string
+          internal_notes?: string | null
+          invoice_status?: string | null
+          last_updated_by_user_id?: string | null
+          layover?: number | null
+          load_number?: string
+          load_value?: number | null
+          lumper_fee?: number | null
+          notes?: string | null
+          origin?: string | null
+          other_expenses?: number
+          pallet_count?: number | null
+          payment_status?: string | null
+          pickup_address?: string | null
+          pickup_appointment_type?: string | null
+          pickup_date?: string | null
+          pickup_instructions?: string | null
+          pickup_time?: string | null
+          piece_count?: number | null
+          quick_pay?: boolean | null
+          quick_pay_fee?: number | null
+          receiver_company?: string | null
+          receiver_contact?: string | null
+          receiver_phone?: string | null
+          shipper_id?: string | null
+          special_handling?: string | null
+          status?: Database["public"]["Enums"]["load_status"]
+          temperature_controlled?: boolean | null
+          total_miles?: number | null
+          truck_type?: Database["public"]["Enums"]["truck_type"] | null
+          updated_at?: string
+          weight_lbs?: number | null
         }
         Relationships: [
           {
@@ -282,38 +489,56 @@ export type Database = {
       shippers: {
         Row: {
           address: string | null
+          appointment_type: string | null
+          billing_address: string | null
           contact_email: string | null
           contact_name: string | null
           contact_phone: string | null
           created_at: string
           created_by: string | null
+          credit_score: string | null
           id: string
+          mc_number: string | null
           name: string
           notes: string | null
+          payment_terms: string | null
+          pickup_address: string | null
           status: Database["public"]["Enums"]["partner_status"]
         }
         Insert: {
           address?: string | null
+          appointment_type?: string | null
+          billing_address?: string | null
           contact_email?: string | null
           contact_name?: string | null
           contact_phone?: string | null
           created_at?: string
           created_by?: string | null
+          credit_score?: string | null
           id?: string
+          mc_number?: string | null
           name: string
           notes?: string | null
+          payment_terms?: string | null
+          pickup_address?: string | null
           status?: Database["public"]["Enums"]["partner_status"]
         }
         Update: {
           address?: string | null
+          appointment_type?: string | null
+          billing_address?: string | null
           contact_email?: string | null
           contact_name?: string | null
           contact_phone?: string | null
           created_at?: string
           created_by?: string | null
+          credit_score?: string | null
           id?: string
+          mc_number?: string | null
           name?: string
           notes?: string | null
+          payment_terms?: string | null
+          pickup_address?: string | null
           status?: Database["public"]["Enums"]["partner_status"]
         }
         Relationships: []
@@ -357,8 +582,32 @@ export type Database = {
       account_status: "active" | "suspended"
       app_role: "super_admin" | "dispatcher"
       invoice_status: "pending" | "paid"
-      load_status: "pending" | "in_transit" | "delivered" | "cancelled" | "paid"
+      load_document_type:
+        | "rate_confirmation"
+        | "pod"
+        | "carrier_packet"
+        | "invoice"
+        | "insurance"
+        | "lumper_receipt"
+        | "bol"
+        | "other"
+      load_status:
+        | "pending"
+        | "in_transit"
+        | "delivered"
+        | "cancelled"
+        | "paid"
+        | "booked"
+        | "tonu"
       partner_status: "approved" | "pending"
+      truck_type:
+        | "dry_van"
+        | "reefer"
+        | "flatbed"
+        | "step_deck"
+        | "power_only"
+        | "hotshot"
+        | "box_truck"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -489,8 +738,35 @@ export const Constants = {
       account_status: ["active", "suspended"],
       app_role: ["super_admin", "dispatcher"],
       invoice_status: ["pending", "paid"],
-      load_status: ["pending", "in_transit", "delivered", "cancelled", "paid"],
+      load_document_type: [
+        "rate_confirmation",
+        "pod",
+        "carrier_packet",
+        "invoice",
+        "insurance",
+        "lumper_receipt",
+        "bol",
+        "other",
+      ],
+      load_status: [
+        "pending",
+        "in_transit",
+        "delivered",
+        "cancelled",
+        "paid",
+        "booked",
+        "tonu",
+      ],
       partner_status: ["approved", "pending"],
+      truck_type: [
+        "dry_van",
+        "reefer",
+        "flatbed",
+        "step_deck",
+        "power_only",
+        "hotshot",
+        "box_truck",
+      ],
     },
   },
 } as const
