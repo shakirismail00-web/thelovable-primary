@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { StatusPill } from "@/components/StatusPill";
 import { fmtUSD } from "@/lib/format";
+import { computeFinancials } from "@/lib/finance";
 import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
