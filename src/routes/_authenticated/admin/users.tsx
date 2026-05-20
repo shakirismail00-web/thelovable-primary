@@ -117,7 +117,7 @@ function AdminUsersPage() {
         <Card className="overflow-hidden">
           <table className="w-full text-sm">
             <thead className="bg-muted/30 text-xs uppercase text-muted-foreground">
-              <tr><th className="text-left px-4 py-3">Name</th><th className="text-left">Email</th><th className="text-left">Roles</th><th className="text-left">Status</th><th></th></tr>
+              <tr><th className="text-left px-4 py-3">Name</th><th className="text-left">Email</th><th className="text-left">Roles</th><th className="text-left">Commission %</th><th className="text-left">Status</th><th></th></tr>
             </thead>
             <tbody>
               {(usersQ.data ?? []).map((u) => {
