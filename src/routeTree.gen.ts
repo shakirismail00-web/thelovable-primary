@@ -19,7 +19,7 @@ import { Route as AuthenticatedInvoicesRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedDriversRouteImport } from './routes/_authenticated/drivers'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedCarriersRouteImport } from './routes/_authenticated/carriers'
-import { Route as AuthenticatedLoadsNewRouteImport } from './routes/_authenticated/loads.new'
+import { Route as AuthenticatedLoadsNewRouteImport } from './routes/_authenticated/loads_.new'
 import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin/users'
 
 const SignupRoute = SignupRouteImport.update({
@@ -72,9 +72,9 @@ const AuthenticatedCarriersRoute = AuthenticatedCarriersRouteImport.update({
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedLoadsNewRoute = AuthenticatedLoadsNewRouteImport.update({
-  id: '/new',
-  path: '/new',
-  getParentRoute: () => AuthenticatedLoadsRoute,
+  id: '/loads_/new',
+  path: '/loads/new',
+  getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedAdminUsersRoute = AuthenticatedAdminUsersRouteImport.update({
   id: '/admin/users',
@@ -90,7 +90,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/drivers': typeof AuthenticatedDriversRoute
   '/invoices': typeof AuthenticatedInvoicesRoute
-  '/loads': typeof AuthenticatedLoadsRouteWithChildren
+  '/loads': typeof AuthenticatedLoadsRoute
   '/shippers': typeof AuthenticatedShippersRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/loads/new': typeof AuthenticatedLoadsNewRoute
@@ -103,7 +103,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/drivers': typeof AuthenticatedDriversRoute
   '/invoices': typeof AuthenticatedInvoicesRoute
-  '/loads': typeof AuthenticatedLoadsRouteWithChildren
+  '/loads': typeof AuthenticatedLoadsRoute
   '/shippers': typeof AuthenticatedShippersRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/loads/new': typeof AuthenticatedLoadsNewRoute
@@ -118,10 +118,10 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/drivers': typeof AuthenticatedDriversRoute
   '/_authenticated/invoices': typeof AuthenticatedInvoicesRoute
-  '/_authenticated/loads': typeof AuthenticatedLoadsRouteWithChildren
+  '/_authenticated/loads': typeof AuthenticatedLoadsRoute
   '/_authenticated/shippers': typeof AuthenticatedShippersRoute
   '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
-  '/_authenticated/loads/new': typeof AuthenticatedLoadsNewRoute
+  '/_authenticated/loads_/new': typeof AuthenticatedLoadsNewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -163,7 +163,7 @@ export interface FileRouteTypes {
     | '/_authenticated/loads'
     | '/_authenticated/shippers'
     | '/_authenticated/admin/users'
-    | '/_authenticated/loads/new'
+    | '/_authenticated/loads_/new'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -245,12 +245,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCarriersRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/loads/new': {
-      id: '/_authenticated/loads/new'
-      path: '/new'
+    '/_authenticated/loads_/new': {
+      id: '/_authenticated/loads_/new'
+      path: '/loads/new'
       fullPath: '/loads/new'
       preLoaderRoute: typeof AuthenticatedLoadsNewRouteImport
-      parentRoute: typeof AuthenticatedLoadsRoute
+      parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/admin/users': {
       id: '/_authenticated/admin/users'
@@ -262,25 +262,15 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface AuthenticatedLoadsRouteChildren {
-  AuthenticatedLoadsNewRoute: typeof AuthenticatedLoadsNewRoute
-}
-
-const AuthenticatedLoadsRouteChildren: AuthenticatedLoadsRouteChildren = {
-  AuthenticatedLoadsNewRoute: AuthenticatedLoadsNewRoute,
-}
-
-const AuthenticatedLoadsRouteWithChildren =
-  AuthenticatedLoadsRoute._addFileChildren(AuthenticatedLoadsRouteChildren)
-
 interface AuthenticatedRouteChildren {
   AuthenticatedCarriersRoute: typeof AuthenticatedCarriersRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedDriversRoute: typeof AuthenticatedDriversRoute
   AuthenticatedInvoicesRoute: typeof AuthenticatedInvoicesRoute
-  AuthenticatedLoadsRoute: typeof AuthenticatedLoadsRouteWithChildren
+  AuthenticatedLoadsRoute: typeof AuthenticatedLoadsRoute
   AuthenticatedShippersRoute: typeof AuthenticatedShippersRoute
   AuthenticatedAdminUsersRoute: typeof AuthenticatedAdminUsersRoute
+  AuthenticatedLoadsNewRoute: typeof AuthenticatedLoadsNewRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
@@ -288,9 +278,10 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedDriversRoute: AuthenticatedDriversRoute,
   AuthenticatedInvoicesRoute: AuthenticatedInvoicesRoute,
-  AuthenticatedLoadsRoute: AuthenticatedLoadsRouteWithChildren,
+  AuthenticatedLoadsRoute: AuthenticatedLoadsRoute,
   AuthenticatedShippersRoute: AuthenticatedShippersRoute,
   AuthenticatedAdminUsersRoute: AuthenticatedAdminUsersRoute,
+  AuthenticatedLoadsNewRoute: AuthenticatedLoadsNewRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
@@ -306,3 +297,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
