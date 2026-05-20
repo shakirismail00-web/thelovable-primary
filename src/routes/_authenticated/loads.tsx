@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -23,6 +23,7 @@ function LoadsPage() {
   const { isSuperAdmin } = useAuth();
   const rates = useFinanceRates();
   const qc = useQueryClient();
+  const navigate = useNavigate();
 
   const loadsQ = useQuery({
     queryKey: ["loads"],
@@ -103,7 +104,7 @@ function LoadsPage() {
                     <tr
                       key={l.id}
                       className="border-t border-border hover:bg-muted/20 cursor-pointer"
-                      onClick={() => window.location.assign(`/loads/${l.load_number}`)}
+                      onClick={() => navigate({ to: "/loads/$loadNumber", params: { loadNumber: l.load_number } })}
                     >
                       <td className="px-4 py-3 font-medium">
                         <Link to="/loads/$loadNumber" params={{ loadNumber: l.load_number }} className="hover:underline" onClick={(e) => e.stopPropagation()}>
