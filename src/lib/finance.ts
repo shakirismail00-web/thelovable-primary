@@ -1,14 +1,30 @@
 // Centralized financial calculation engine.
-// Percentages are fixed business rules and MUST NOT be overridden anywhere.
-export const STANDARD_FACTORING_RATE = 0.02; // 2% on broker margin, always
-export const QUICK_PAY_RATE = 0.07;           // 7% of carrier pay, only if quick pay
-export const QUICK_PAY_FACTORING_SHARE = 0.03; // 3% external (factoring co.)
-export const QUICK_PAY_COMPANY_SHARE = 0.04;   // 4% internal profit
+// Rates are configurable via the Accounts Settings panel (finance_settings table).
+// These defaults apply only when no settings row is loaded yet.
+export const DEFAULT_FINANCE_RATES: FinanceRates = {
+  standardFactoringRate: 0.02,   // 2% on broker margin, always
+  quickPayRate: 0.07,            // 7% of carrier pay, only if quick pay
+  quickPayFactoringShare: 0.03,  // 3% external (factoring co.)
+  quickPayCompanyShare: 0.04,    // 4% internal profit
+};
+
+// Legacy named exports kept for any external reference.
+export const STANDARD_FACTORING_RATE = DEFAULT_FINANCE_RATES.standardFactoringRate;
+export const QUICK_PAY_RATE = DEFAULT_FINANCE_RATES.quickPayRate;
+export const QUICK_PAY_FACTORING_SHARE = DEFAULT_FINANCE_RATES.quickPayFactoringShare;
+export const QUICK_PAY_COMPANY_SHARE = DEFAULT_FINANCE_RATES.quickPayCompanyShare;
+
+export interface FinanceRates {
+  standardFactoringRate: number;
+  quickPayRate: number;
+  quickPayFactoringShare: number;
+  quickPayCompanyShare: number;
+}
 
 export interface FinancialInput {
   grossRevenue: number;
   carrierPay: number;
-  otherExpenses?: number; // any non-percentage business expenses
+  otherExpenses?: number;
   quickPay?: boolean;
   miles?: number;
 }
@@ -17,16 +33,17 @@ export interface FinancialBreakdown {
   grossRevenue: number;
   carrierPay: number;
   grossMargin: number;
-  standardFactoringFee: number; // 2% × grossMargin (always)
+  standardFactoringFee: number;
   quickPayApplied: boolean;
-  quickPayDeduction: number;    // 7% × carrierPay
-  quickPayFactoringShare: number; // 3% × carrierPay (external)
-  quickPayCompanyShare: number;   // 4% × carrierPay (internal profit)
-  finalCarrierPay: number;        // carrierPay − quickPayDeduction
+  quickPayDeduction: number;
+  quickPayFactoringShare: number;
+  quickPayCompanyShare: number;
+  finalCarrierPay: number;
   otherExpenses: number;
   netProfit: number;
   marginPct: number;
   rpm: number;
+  rates: FinanceRates;
 }
 
 const num = (v: unknown) => {
@@ -34,7 +51,10 @@ const num = (v: unknown) => {
   return Number.isFinite(n) ? n : 0;
 };
 
-export function computeFinancials(input: FinancialInput): FinancialBreakdown {
+export function computeFinancials(
+  input: FinancialInput,
+  rates: FinanceRates = DEFAULT_FINANCE_RATES,
+): FinancialBreakdown {
   const grossRevenue = num(input.grossRevenue);
   const carrierPay = num(input.carrierPay);
   const otherExpenses = num(input.otherExpenses);
@@ -42,11 +62,11 @@ export function computeFinancials(input: FinancialInput): FinancialBreakdown {
   const miles = num(input.miles);
 
   const grossMargin = grossRevenue - carrierPay;
-  const standardFactoringFee = STANDARD_FACTORING_RATE * Math.max(0, grossMargin);
+  const standardFactoringFee = rates.standardFactoringRate * Math.max(0, grossMargin);
 
-  const quickPayDeduction = quickPayApplied ? QUICK_PAY_RATE * carrierPay : 0;
-  const quickPayFactoringShare = quickPayApplied ? QUICK_PAY_FACTORING_SHARE * carrierPay : 0;
-  const quickPayCompanyShare = quickPayApplied ? QUICK_PAY_COMPANY_SHARE * carrierPay : 0;
+  const quickPayDeduction = quickPayApplied ? rates.quickPayRate * carrierPay : 0;
+  const quickPayFactoringShare = quickPayApplied ? rates.quickPayFactoringShare * carrierPay : 0;
+  const quickPayCompanyShare = quickPayApplied ? rates.quickPayCompanyShare * carrierPay : 0;
   const finalCarrierPay = carrierPay - quickPayDeduction;
 
   const netProfit =
@@ -69,5 +89,6 @@ export function computeFinancials(input: FinancialInput): FinancialBreakdown {
     netProfit,
     marginPct,
     rpm,
+    rates,
   };
 }
