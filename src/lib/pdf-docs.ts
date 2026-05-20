@@ -6,6 +6,15 @@ const COMPANY = {
   address: "Logistics Operations Center",
   phone: "(555) 123-4567",
   email: "ops@freightflowpro.com",
+  remit: {
+    bankName: "First National Bank",
+    accountName: "Freight Flow Pro LLC",
+    accountNumber: "•••• 4821",
+    routingNumber: "021000021",
+    swift: "FNBAUS33",
+    payableTo: "Freight Flow Pro LLC",
+    mailTo: "PO Box 1842, Dallas, TX 75201",
+  },
 };
 
 type LoadLike = {
@@ -278,4 +287,113 @@ export function generateBOL(load: LoadLike): jsPDF {
 
   footer(doc);
   return doc;
+}
+
+export interface InvoiceMeta {
+  invoiceNumber: string;
+  invoiceDate: Date;
+  dueDate: Date;
+  paymentTerms: string; // e.g. "Net 30"
+}
+
+export function generateInvoice(load: LoadLike, meta: InvoiceMeta): jsPDF {
+  const doc = new jsPDF({ unit: "mm", format: "a4" });
+  header(doc, "INVOICE", `# ${meta.invoiceNumber}`);
+
+  let y = 36;
+  // Bill To / Invoice meta
+  autoTable(doc, {
+    startY: y,
+    theme: "grid",
+    headStyles: { fillColor: [30, 41, 59], textColor: 255 },
+    head: [["Bill To", "Invoice Details"]],
+    body: [[
+      `${txt(load.shippers?.name || load.customer_name)}\nMC #: ${txt(load.shippers?.mc_number)}\nAttn: Accounts Payable`,
+      `Invoice #: ${meta.invoiceNumber}\nInvoice Date: ${meta.invoiceDate.toLocaleDateString()}\nDue Date: ${meta.dueDate.toLocaleDateString()}\nTerms: ${meta.paymentTerms}\nLoad Ref #: ${txt(load.load_number)}`,
+    ]],
+    styles: { fontSize: 9, cellPadding: 3, valign: "top" },
+  });
+
+  // @ts-expect-error autotable extends doc
+  y = doc.lastAutoTable.finalY + 4;
+  autoTable(doc, {
+    startY: y,
+    theme: "grid",
+    headStyles: { fillColor: [30, 41, 59], textColor: 255 },
+    head: [["Service Summary"]],
+    body: [[
+      `Origin: ${txt(load.pickup_address || load.origin)}\nPickup: ${fmtDate(load.pickup_time || load.pickup_date)}\n` +
+      `Destination: ${txt(load.delivery_address || load.destination)}\nDelivery: ${fmtDate(load.delivery_time || load.delivery_date)}\n` +
+      `Commodity: ${txt(load.commodity)}   Equipment: ${txt(load.truck_type?.replace(/_/g, " "))}   Miles: ${load.total_miles ? Number(load.total_miles).toLocaleString() : "—"}\n` +
+      `Carrier: ${txt(load.carriers?.name)}`,
+    ]],
+    styles: { fontSize: 9, cellPadding: 3, valign: "top" },
+  });
+
+  // Charges (customer-facing only — no profit/factoring/quick pay)
+  // @ts-expect-error autotable extends doc
+  y = doc.lastAutoTable.finalY + 4;
+  const lineHaul = Number(load.gross_revenue || 0);
+  const det = Number(load.detention || 0);
+  const lump = Number(load.lumper_fee || 0);
+  const lay = Number(load.layover || 0);
+  const total = lineHaul + det + lump + lay;
+  autoTable(doc, {
+    startY: y,
+    theme: "grid",
+    headStyles: { fillColor: [30, 41, 59], textColor: 255 },
+    head: [["Description", "Amount"]],
+    body: [
+      ["Line Haul / Freight Charges", fmtMoney(lineHaul)],
+      ...(det > 0 ? [["Detention", fmtMoney(det)]] : []),
+      ...(lump > 0 ? [["Lumper", fmtMoney(lump)]] : []),
+      ...(lay > 0 ? [["Layover", fmtMoney(lay)]] : []),
+      [
+        { content: "TOTAL AMOUNT DUE", styles: { fontStyle: "bold", fillColor: [241, 245, 249] } },
+        { content: fmtMoney(total), styles: { fontStyle: "bold", halign: "right", fillColor: [241, 245, 249] } },
+      ],
+    ],
+    columnStyles: { 1: { halign: "right", cellWidth: 50 } },
+    styles: { fontSize: 9, cellPadding: 3 },
+  });
+
+  // Payment instructions
+  // @ts-expect-error autotable extends doc
+  y = doc.lastAutoTable.finalY + 6;
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(10);
+  doc.text("Payment Instructions", 14, y);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(9);
+  const r = COMPANY.remit;
+  const payLines = [
+    `Make payable to: ${r.payableTo}`,
+    `Bank: ${r.bankName}    Account: ${r.accountNumber}    Routing: ${r.routingNumber}    SWIFT: ${r.swift}`,
+    `Mail check to: ${r.mailTo}`,
+    `Remit reference: Invoice ${meta.invoiceNumber} / Load ${load.load_number}`,
+  ];
+  doc.text(payLines, 14, y + 5);
+  y += 5 + payLines.length * 4 + 3;
+
+  doc.setFont("helvetica", "bold");
+  doc.text("Terms & Conditions", 14, y);
+  doc.setFont("helvetica", "normal");
+  const terms = doc.splitTextToSize(
+    `Payment due within ${meta.paymentTerms.replace(/^net\s*/i, "")} days of invoice date. ` +
+    `A 1.5% monthly service charge will be applied to past-due balances. ` +
+    `All disputes must be reported within 7 days of invoice receipt. ` +
+    `Please reference the invoice number on all payments.`,
+    182,
+  );
+  doc.text(terms, 14, y + 5);
+
+  footer(doc);
+  return doc;
+}
+
+export function generateInvoiceNumber(loadNumber: string): string {
+  const d = new Date();
+  const ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+  const rand = Math.floor(Math.random() * 900 + 100);
+  return `INV-${ymd}-${loadNumber}-${rand}`;
 }
