@@ -39,12 +39,13 @@ function AdminUsersPage() {
   const setRole = useServerFn(setUserRole);
   const del = useServerFn(deleteUser);
   const updatePass = useServerFn(updatePassword);
+  const setComm = useServerFn(setUserCommission);
 
   const qc = useQueryClient();
   const usersQ = useQuery({ queryKey: ["admin-users"], queryFn: () => list() });
 
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ full_name: "", email: "", password: "", role: "dispatcher" as "dispatcher" | "super_admin" });
+  const [form, setForm] = useState({ full_name: "", email: "", password: "", role: "dispatcher" as "dispatcher" | "super_admin", commission_pct: 0 });
   const [pwOpen, setPwOpen] = useState<string | null>(null);
   const [newPw, setNewPw] = useState("");
 
