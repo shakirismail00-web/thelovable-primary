@@ -58,7 +58,7 @@ function stageIndex(status: string): number {
 
 function LoadDetailPage() {
   const { loadNumber } = Route.useParams();
-  const { user, isSuperAdmin } = useAuth();
+  const { user } = useAuth();
   const rates = useFinanceRates();
   const navigate = useNavigate();
   const qc = useQueryClient();
