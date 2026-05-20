@@ -108,6 +108,7 @@ const DRAFT_KEY = "stellarship.newload.draft";
 
 function NewLoadPage() {
   const { user, isSuperAdmin } = useAuth();
+  const rates = useFinanceRates();
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [tab, setTab] = useState("details");
