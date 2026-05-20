@@ -100,21 +100,29 @@ function LoadsPage() {
                   const profit = fin.netProfit;
                   const bookedBy = (l as { booked_by_user_id?: string | null }).booked_by_user_id;
                   return (
-                    <tr key={l.id} className="border-t border-border hover:bg-muted/20">
-                      <td className="px-4 py-3 font-medium">{l.load_number}</td>
+                    <tr
+                      key={l.id}
+                      className="border-t border-border hover:bg-muted/20 cursor-pointer"
+                      onClick={() => window.location.assign(`/loads/${l.load_number}`)}
+                    >
+                      <td className="px-4 py-3 font-medium">
+                        <Link to="/loads/$loadNumber" params={{ loadNumber: l.load_number }} className="hover:underline" onClick={(e) => e.stopPropagation()}>
+                          {l.load_number}
+                        </Link>
+                      </td>
                       <td>{l.customer_name || "—"}</td>
                       <td className="text-muted-foreground">{l.origin} → {l.destination}</td>
                       <td>{(l as { carriers?: { name?: string } }).carriers?.name || "—"}</td>
                       <td className="text-muted-foreground text-xs">{bookedBy ? profileMap.get(bookedBy) || "—" : "—"}</td>
                       <td className="text-right">{fmtUSD(Number(l.gross_revenue))}</td>
                       <td className="text-right text-success">{fmtUSD(profit)}</td>
-                      <td>
+                      <td onClick={(e) => e.stopPropagation()}>
                         <Select value={l.status} onValueChange={(v) => updateStatus.mutate({ id: l.id, status: v })}>
                           <SelectTrigger className="h-7 w-32"><SelectValue /></SelectTrigger>
                           <SelectContent>{STATUSES.map((s) => <SelectItem key={s} value={s}>{s.replace("_", " ")}</SelectItem>)}</SelectContent>
                         </Select>
                       </td>
-                      <td className="pr-4">
+                      <td className="pr-4" onClick={(e) => e.stopPropagation()}>
                         <Button variant="ghost" size="icon" onClick={() => del.mutate(l.id)}>
                           <Trash2 className="h-4 w-4 text-destructive" />
                         </Button>
