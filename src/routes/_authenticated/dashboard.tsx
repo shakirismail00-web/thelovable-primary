@@ -30,6 +30,7 @@ type Load = {
 
 function Dashboard() {
   const { isSuperAdmin, user } = useAuth();
+  const rates = useFinanceRates();
   const [days, setDays] = useState("30");
   const [dispatcher, setDispatcher] = useState<string>("all");
   const [customer, setCustomer] = useState("");
