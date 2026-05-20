@@ -26,17 +26,9 @@ function LoadsPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("loads")
-        .select("*, carriers(name), shippers(name), drivers(name), booked_by:profiles!loads_booked_by_user_id_fkey(full_name,email)")
+        .select("*, carriers(name), shippers(name), drivers(name)")
         .order("created_at", { ascending: false });
-      if (error) {
-        // fallback without the FK alias (if FK metadata isn't picked up)
-        const r = await supabase
-          .from("loads")
-          .select("*, carriers(name), shippers(name), drivers(name)")
-          .order("created_at", { ascending: false });
-        if (r.error) throw r.error;
-        return r.data ?? [];
-      }
+      if (error) throw error;
       return data ?? [];
     },
   });
