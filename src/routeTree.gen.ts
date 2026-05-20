@@ -20,6 +20,7 @@ import { Route as AuthenticatedDriversRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedCarriersRouteImport } from './routes/_authenticated/carriers'
 import { Route as AuthenticatedLoadsNewRouteImport } from './routes/_authenticated/loads_.new'
+import { Route as AuthenticatedLoadsDetailRouteImport } from './routes/_authenticated/loads_.$loadNumber'
 import { Route as AuthenticatedLoadsLoadNumberRouteImport } from './routes/_authenticated/loads_.$loadNumber'
 import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin/users'
 import { Route as AuthenticatedAdminFinanceRouteImport } from './routes/_authenticated/admin/finance'
