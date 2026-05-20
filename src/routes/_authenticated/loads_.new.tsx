@@ -142,9 +142,8 @@ function NewLoadPage() {
     queryFn: async () => (await supabase.from("drivers").select("*").order("name")).data ?? [],
   });
   const dispatchersQ = useQuery({
-    queryKey: ["dispatchers-all"],
-    enabled: !!isSuperAdmin,
-    queryFn: async () => (await supabase.from("profiles").select("id,full_name,email").order("full_name")).data ?? [],
+    queryKey: ["dispatchers-all-with-commission"],
+    queryFn: async () => (await supabase.from("profiles").select("id,full_name,email,commission_pct").order("full_name")).data ?? [],
   });
 
   const selectedShipper = shippersQ.data?.find((s) => s.id === form.shipper_id);
@@ -167,12 +166,17 @@ function NewLoadPage() {
   // 7% quick pay split 3% external / 4% internal). Detention & layover increase
   // gross revenue; lumper / dispatcher commission / manual factoring$ / other
   // are rolled into Other Expenses.
+  const bookedByUser = useMemo(
+    () => (dispatchersQ.data ?? []).find((d) => d.id === (form.booked_by_user_id || user?.id)),
+    [dispatchersQ.data, form.booked_by_user_id, user?.id],
+  );
+  const userCommissionPct = Number(bookedByUser?.commission_pct ?? 0);
+
   const fin = useMemo(() => {
     const num = (v: string) => Number(v) || 0;
     const totalGross = num(form.gross_revenue) + num(form.detention) + num(form.layover);
     const otherExpenses =
       num(form.dispatcher_commission) +
-      num(form.factoring_fee) +
       num(form.lumper_fee) +
       num(form.other_expenses);
     return computeFinancials({
@@ -183,6 +187,8 @@ function NewLoadPage() {
       miles: num(form.total_miles),
     }, rates);
   }, [form, rates]);
+
+  const userCommission = (Number(form.dispatcher_commission) || 0) * (userCommissionPct / 100);
 
   const create = useMutation({
     mutationFn: async () => {
@@ -497,8 +503,14 @@ function NewLoadPage() {
                 <Grid>
                   <F label="Gross Revenue ($)"><Input type="number" value={form.gross_revenue} onChange={(e) => set("gross_revenue", e.target.value)} /></F>
                   <F label="Carrier Pay ($)"><Input type="number" value={form.carrier_pay} onChange={(e) => set("carrier_pay", e.target.value)} /></F>
-                  <F label="Dispatcher Commission ($)"><Input type="number" value={form.dispatcher_commission} onChange={(e) => set("dispatcher_commission", e.target.value)} /></F>
-                  <F label="Factoring Fee ($)"><Input type="number" value={form.factoring_fee} onChange={(e) => set("factoring_fee", e.target.value)} /></F>
+                  <F label="Dispatcher Commission ($)">
+                    <Input
+                      type="number"
+                      value={form.dispatcher_commission}
+                      disabled={!isSuperAdmin}
+                      onChange={(e) => set("dispatcher_commission", e.target.value)}
+                    />
+                  </F>
                   <F label="Lumper Fee ($)"><Input type="number" value={form.lumper_fee} onChange={(e) => set("lumper_fee", e.target.value)} /></F>
                   <F label="Detention ($)"><Input type="number" value={form.detention} onChange={(e) => set("detention", e.target.value)} /></F>
                   <F label="Layover ($)"><Input type="number" value={form.layover} onChange={(e) => set("layover", e.target.value)} /></F>
@@ -506,9 +518,6 @@ function NewLoadPage() {
                   <F label="Quick Pay">
                     <div className="flex items-center h-9"><Switch checked={form.quick_pay} onCheckedChange={(v) => set("quick_pay", v)} /></div>
                   </F>
-                  {form.quick_pay && (
-                    <F label="Quick Pay Fee ($)"><Input type="number" value={form.quick_pay_fee} onChange={(e) => set("quick_pay_fee", e.target.value)} /></F>
-                  )}
                   <F label="Payment Status">
                     <Select value={form.payment_status} onValueChange={(v) => set("payment_status", v)}>
                       <SelectTrigger><SelectValue /></SelectTrigger>
@@ -552,6 +561,10 @@ function NewLoadPage() {
                         </>
                       )}
                       <Calc label="Other Expenses" value={`− ${fmtUSD(fin.otherExpenses)}`} />
+                      <Calc
+                        label={`User Commission (${userCommissionPct.toFixed(2)}% of Dispatcher)`}
+                        value={fmtUSD(userCommission)}
+                      />
                       <Calc label="Net Profit" value={fmtUSD(fin.netProfit)} tone={fin.netProfit >= 0 ? "good" : "bad"} />
                       <Calc label="Margin %" value={`${fin.marginPct.toFixed(1)}%`} tone={fin.marginPct >= 15 ? "good" : fin.marginPct >= 0 ? "neutral" : "bad"} />
                       <Calc label="RPM" value={`$${fin.rpm.toFixed(2)}`} />

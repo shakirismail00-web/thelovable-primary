@@ -494,6 +494,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          commission_pct: number
           created_at: string
           email: string | null
           full_name: string | null
@@ -501,6 +502,7 @@ export type Database = {
           status: Database["public"]["Enums"]["account_status"]
         }
         Insert: {
+          commission_pct?: number
           created_at?: string
           email?: string | null
           full_name?: string | null
@@ -508,6 +510,7 @@ export type Database = {
           status?: Database["public"]["Enums"]["account_status"]
         }
         Update: {
+          commission_pct?: number
           created_at?: string
           email?: string | null
           full_name?: string | null

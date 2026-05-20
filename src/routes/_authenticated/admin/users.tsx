@@ -14,7 +14,7 @@ import { StatusPill } from "@/components/StatusPill";
 import { Plus, Trash2, KeyRound } from "lucide-react";
 import { toast } from "sonner";
 import {
-  listDispatchers, createDispatcher, setUserStatus, setUserRole, deleteUser, updatePassword,
+  listDispatchers, createDispatcher, setUserStatus, setUserRole, deleteUser, updatePassword, setUserCommission,
 } from "@/lib/admin.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/users")({
@@ -39,18 +39,19 @@ function AdminUsersPage() {
   const setRole = useServerFn(setUserRole);
   const del = useServerFn(deleteUser);
   const updatePass = useServerFn(updatePassword);
+  const setComm = useServerFn(setUserCommission);
 
   const qc = useQueryClient();
   const usersQ = useQuery({ queryKey: ["admin-users"], queryFn: () => list() });
 
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ full_name: "", email: "", password: "", role: "dispatcher" as "dispatcher" | "super_admin" });
+  const [form, setForm] = useState({ full_name: "", email: "", password: "", role: "dispatcher" as "dispatcher" | "super_admin", commission_pct: 0 });
   const [pwOpen, setPwOpen] = useState<string | null>(null);
   const [newPw, setNewPw] = useState("");
 
   const createMut = useMutation({
     mutationFn: () => create({ data: form }),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["admin-users"] }); toast.success("User created"); setOpen(false); setForm({ full_name: "", email: "", password: "", role: "dispatcher" }); },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["admin-users"] }); toast.success("User created"); setOpen(false); setForm({ full_name: "", email: "", password: "", role: "dispatcher", commission_pct: 0 }); },
     onError: (e: Error) => toast.error(e.message),
   });
 
@@ -77,6 +78,12 @@ function AdminUsersPage() {
     onSuccess: () => { toast.success("Password reset"); setPwOpen(null); setNewPw(""); },
     onError: (e: Error) => toast.error(e.message),
   });
+  const commMut = useMutation({
+    mutationFn: (v: { user_id: string; commission_pct: number }) => setComm({ data: v }),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["admin-users"] }); toast.success("Commission updated"); },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
 
   return (
     <>
@@ -89,6 +96,7 @@ function AdminUsersPage() {
               <div className="space-y-1.5"><Label>Full name</Label><Input value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} /></div>
               <div className="space-y-1.5"><Label>Email</Label><Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
               <div className="space-y-1.5"><Label>Temporary password</Label><Input type="text" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} /></div>
+              <div className="space-y-1.5"><Label>User Commission %</Label><Input type="number" min={0} max={100} step="0.01" value={form.commission_pct} onChange={(e) => setForm({ ...form, commission_pct: Number(e.target.value) })} /></div>
               <div className="space-y-1.5"><Label>Role</Label>
                 <Select value={form.role} onValueChange={(v) => setForm({ ...form, role: v as "dispatcher" | "super_admin" })}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
@@ -109,7 +117,7 @@ function AdminUsersPage() {
         <Card className="overflow-hidden">
           <table className="w-full text-sm">
             <thead className="bg-muted/30 text-xs uppercase text-muted-foreground">
-              <tr><th className="text-left px-4 py-3">Name</th><th className="text-left">Email</th><th className="text-left">Roles</th><th className="text-left">Status</th><th></th></tr>
+              <tr><th className="text-left px-4 py-3">Name</th><th className="text-left">Email</th><th className="text-left">Roles</th><th className="text-left">Commission %</th><th className="text-left">Status</th><th></th></tr>
             </thead>
             <tbody>
               {(usersQ.data ?? []).map((u) => {
@@ -127,6 +135,17 @@ function AdminUsersPage() {
                         >{isAdmin ? "Revoke admin" : "Make admin"}</button>
                       </div>
                     </td>
+                    <td>
+                      <Input
+                        type="number" min={0} max={100} step="0.01"
+                        defaultValue={Number(u.commission_pct ?? 0)}
+                        className="h-8 w-24"
+                        onBlur={(e) => {
+                          const v = Number(e.target.value);
+                          if (v !== Number(u.commission_pct ?? 0)) commMut.mutate({ user_id: u.id, commission_pct: v });
+                        }}
+                      />
+                    </td>
                     <td><StatusPill status={u.status} /></td>
                     <td className="pr-4 text-right space-x-1">
                       <Button variant="outline" size="sm" onClick={() => statusMut.mutate({ user_id: u.id, status: u.status === "active" ? "suspended" : "active" })}>
@@ -140,7 +159,7 @@ function AdminUsersPage() {
                   </tr>
                 );
               })}
-              {(usersQ.data ?? []).length === 0 && <tr><td colSpan={5} className="px-4 py-10 text-center text-muted-foreground">No users.</td></tr>}
+              {(usersQ.data ?? []).length === 0 && <tr><td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">No users.</td></tr>}
             </tbody>
           </table>
         </Card>

@@ -25,7 +25,7 @@ export const listDispatchers = createServerFn({ method: "GET" })
 
     const { data: profiles, error: pErr } = await supabaseAdmin
       .from("profiles")
-      .select("id, full_name, email, status, created_at")
+      .select("id, full_name, email, status, created_at, commission_pct")
       .order("created_at", { ascending: false });
     if (pErr) throw new Error(pErr.message);
 
@@ -43,6 +43,7 @@ export const createDispatcher = createServerFn({ method: "POST" })
       password: z.string().min(8).max(72),
       full_name: z.string().min(1).max(120),
       role: z.enum(["super_admin", "dispatcher"]).default("dispatcher"),
+      commission_pct: z.number().min(0).max(100).default(0),
     }).parse(input),
   )
   .handler(async ({ data, context }) => {
@@ -63,6 +64,7 @@ export const createDispatcher = createServerFn({ method: "POST" })
       full_name: data.full_name,
       email: data.email,
       status: "active",
+      commission_pct: data.commission_pct,
     });
 
     if (data.role === "super_admin") {
@@ -72,6 +74,24 @@ export const createDispatcher = createServerFn({ method: "POST" })
       );
     }
     return { id: newUserId };
+  });
+
+export const setUserCommission = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) =>
+    z.object({
+      user_id: z.string().uuid(),
+      commission_pct: z.number().min(0).max(100),
+    }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    await assertSuperAdmin(context.userId);
+    const { error } = await supabaseAdmin
+      .from("profiles")
+      .update({ commission_pct: data.commission_pct })
+      .eq("id", data.user_id);
+    if (error) throw new Error(error.message);
+    return { ok: true };
   });
 
 export const setUserStatus = createServerFn({ method: "POST" })
