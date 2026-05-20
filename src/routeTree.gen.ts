@@ -78,11 +78,6 @@ const AuthenticatedLoadsNewRoute = AuthenticatedLoadsNewRouteImport.update({
   path: '/loads/new',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
-const AuthenticatedLoadsDetailRoute = AuthenticatedLoadsDetailRouteImport.update({
-  id: '/loads_/$loadNumber',
-  path: '/loads/$loadNumber',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
 const AuthenticatedLoadsLoadNumberRoute =
   AuthenticatedLoadsLoadNumberRouteImport.update({
     id: '/loads_/$loadNumber',
