@@ -19,6 +19,7 @@ import {
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { generateRateCon, generateBOL } from "@/lib/pdf-docs";
 
 export const Route = createFileRoute("/_authenticated/loads_/$loadNumber")({
   component: LoadDetailPage,
@@ -239,6 +240,49 @@ function LoadDetailPage() {
     Array.from(files).forEach((f) => uploadDoc.mutate(f));
   };
 
+  // ── Generated PDF docs (RateCon / BOL) ──
+  const generateDoc = useMutation({
+    mutationFn: async (kind: "rate_confirmation" | "bol") => {
+      if (!load || !user) throw new Error("Not ready");
+      const dispatcherName = profileMap.get(load.assigned_dispatcher_id) || "—";
+      const doc = kind === "rate_confirmation"
+        ? generateRateCon(load, dispatcherName)
+        : generateBOL(load);
+      const blob = doc.output("blob");
+      const fileName = `${kind === "rate_confirmation" ? "RateCon" : "BOL"}-${load.load_number}-${Date.now()}.pdf`;
+      const path = `${user.id}/${load.id}/${fileName}`;
+      const { error: upErr } = await supabase.storage
+        .from("load-documents")
+        .upload(path, blob, { contentType: "application/pdf", upsert: false });
+      if (upErr) throw upErr;
+      // Remove older generated docs of same kind (replace versions)
+      const existing = (docsQ.data ?? []).filter((d) => d.type === kind);
+      for (const old of existing) {
+        await supabase.storage.from("load-documents").remove([old.file_path]);
+        await supabase.from("load_documents").delete().eq("id", old.id);
+      }
+      const { error: insErr } = await supabase.from("load_documents").insert({
+        load_id: load.id,
+        assigned_dispatcher_id: load.assigned_dispatcher_id,
+        type: kind as "other",
+        file_name: fileName,
+        file_path: path,
+        uploaded_by: user.id,
+      });
+      if (insErr) throw insErr;
+      // Open preview in a new tab immediately
+      const url = URL.createObjectURL(blob);
+      window.open(url, "_blank");
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      return kind;
+    },
+    onSuccess: (kind) => {
+      qc.invalidateQueries({ queryKey: ["load-docs", loadId] });
+      toast.success(`${kind === "rate_confirmation" ? "Rate Confirmation" : "BOL"} generated`);
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
   // ── Loading / not found ──
   if (loadQ.isLoading) {
     return (
@@ -300,10 +344,10 @@ function LoadDetailPage() {
             <SelectTrigger className="h-9 w-44"><SelectValue /></SelectTrigger>
             <SelectContent>{STATUSES.map((s) => <SelectItem key={s} value={s}>{s.replace("_", " ")}</SelectItem>)}</SelectContent>
           </Select>
-          <Button variant="outline" size="sm" onClick={() => toast.info("Rate confirmation PDF coming soon")}>
+          <Button variant="outline" size="sm" onClick={() => generateDoc.mutate("rate_confirmation")} disabled={generateDoc.isPending}>
             <FilePlus className="h-4 w-4 mr-1" />Generate Rate Con
           </Button>
-          <Button variant="outline" size="sm" onClick={() => toast.info("BOL PDF coming soon")}>
+          <Button variant="outline" size="sm" onClick={() => generateDoc.mutate("bol")} disabled={generateDoc.isPending}>
             <ClipboardList className="h-4 w-4 mr-1" />Generate BOL
           </Button>
           <Button variant="outline" size="sm" onClick={() => toast.info("Invoice PDF coming soon")}>
