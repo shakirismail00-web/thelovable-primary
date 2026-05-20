@@ -532,11 +532,22 @@ function NewLoadPage() {
                 <Card className="mt-6 bg-muted/20">
                   <CardHeader className="pb-2"><CardTitle className="text-sm">Live Calculation</CardTitle></CardHeader>
                   <CardContent>
-                    <div className="grid grid-cols-2 md:grid-cols-5 gap-4 text-sm">
-                      <Calc label="Total Gross" value={fmtUSD(fin.gross)} />
-                      <Calc label="Total Expenses" value={fmtUSD(fin.expenses)} />
-                      <Calc label="Net Profit" value={fmtUSD(fin.net)} tone={fin.net >= 0 ? "good" : "bad"} />
-                      <Calc label="Margin %" value={`${fin.margin.toFixed(1)}%`} tone={fin.margin >= 15 ? "good" : fin.margin >= 0 ? "neutral" : "bad"} />
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                      <Calc label="Gross Revenue" value={fmtUSD(fin.grossRevenue)} />
+                      <Calc label="Carrier Pay" value={fmtUSD(fin.carrierPay)} />
+                      <Calc label="Gross Margin" value={fmtUSD(fin.grossMargin)} />
+                      <Calc label="Standard Factoring (2%)" value={`− ${fmtUSD(fin.standardFactoringFee)}`} tone="bad" />
+                      {fin.quickPayApplied && (
+                        <>
+                          <Calc label="Quick Pay (7%)" value={`− ${fmtUSD(fin.quickPayDeduction)}`} tone="bad" />
+                          <Calc label="QP Factoring Share (3%)" value={fmtUSD(fin.quickPayFactoringShare)} />
+                          <Calc label="Company QP Profit (4%)" value={`+ ${fmtUSD(fin.quickPayCompanyShare)}`} tone="good" />
+                          <Calc label="Final Carrier Pay" value={fmtUSD(fin.finalCarrierPay)} />
+                        </>
+                      )}
+                      <Calc label="Other Expenses" value={`− ${fmtUSD(fin.otherExpenses)}`} />
+                      <Calc label="Net Profit" value={fmtUSD(fin.netProfit)} tone={fin.netProfit >= 0 ? "good" : "bad"} />
+                      <Calc label="Margin %" value={`${fin.marginPct.toFixed(1)}%`} tone={fin.marginPct >= 15 ? "good" : fin.marginPct >= 0 ? "neutral" : "bad"} />
                       <Calc label="RPM" value={`$${fin.rpm.toFixed(2)}`} />
                     </div>
                   </CardContent>
