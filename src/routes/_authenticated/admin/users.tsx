@@ -96,6 +96,7 @@ function AdminUsersPage() {
               <div className="space-y-1.5"><Label>Full name</Label><Input value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} /></div>
               <div className="space-y-1.5"><Label>Email</Label><Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
               <div className="space-y-1.5"><Label>Temporary password</Label><Input type="text" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} /></div>
+              <div className="space-y-1.5"><Label>User Commission %</Label><Input type="number" min={0} max={100} step="0.01" value={form.commission_pct} onChange={(e) => setForm({ ...form, commission_pct: Number(e.target.value) })} /></div>
               <div className="space-y-1.5"><Label>Role</Label>
                 <Select value={form.role} onValueChange={(v) => setForm({ ...form, role: v as "dispatcher" | "super_admin" })}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
