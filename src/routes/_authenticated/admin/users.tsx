@@ -135,6 +135,17 @@ function AdminUsersPage() {
                         >{isAdmin ? "Revoke admin" : "Make admin"}</button>
                       </div>
                     </td>
+                    <td>
+                      <Input
+                        type="number" min={0} max={100} step="0.01"
+                        defaultValue={Number(u.commission_pct ?? 0)}
+                        className="h-8 w-24"
+                        onBlur={(e) => {
+                          const v = Number(e.target.value);
+                          if (v !== Number(u.commission_pct ?? 0)) commMut.mutate({ user_id: u.id, commission_pct: v });
+                        }}
+                      />
+                    </td>
                     <td><StatusPill status={u.status} /></td>
                     <td className="pr-4 text-right space-x-1">
                       <Button variant="outline" size="sm" onClick={() => statusMut.mutate({ user_id: u.id, status: u.status === "active" ? "suspended" : "active" })}>
