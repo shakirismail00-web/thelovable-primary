@@ -161,19 +161,25 @@ function NewLoadPage() {
     }));
   };
 
-  // Derived financials
+  // Derived financials — uses centralized engine (fixed 2% standard factoring,
+  // 7% quick pay split 3% external / 4% internal). Detention & layover increase
+  // gross revenue; lumper / dispatcher commission / manual factoring$ / other
+  // are rolled into Other Expenses.
   const fin = useMemo(() => {
     const num = (v: string) => Number(v) || 0;
-    const gross = num(form.gross_revenue);
-    const expenses = num(form.carrier_pay) + num(form.dispatcher_commission) + num(form.factoring_fee)
-      + num(form.lumper_fee) + num(form.other_expenses) + (form.quick_pay ? num(form.quick_pay_fee) : 0);
-    const addons = num(form.detention) + num(form.layover);
-    const totalGross = gross + addons;
-    const net = totalGross - expenses;
-    const margin = totalGross > 0 ? (net / totalGross) * 100 : 0;
-    const miles = num(form.total_miles);
-    const rpm = miles > 0 ? totalGross / miles : 0;
-    return { gross: totalGross, expenses, net, margin, rpm };
+    const totalGross = num(form.gross_revenue) + num(form.detention) + num(form.layover);
+    const otherExpenses =
+      num(form.dispatcher_commission) +
+      num(form.factoring_fee) +
+      num(form.lumper_fee) +
+      num(form.other_expenses);
+    return computeFinancials({
+      grossRevenue: totalGross,
+      carrierPay: num(form.carrier_pay),
+      otherExpenses,
+      quickPay: form.quick_pay,
+      miles: num(form.total_miles),
+    });
   }, [form]);
 
   const create = useMutation({
