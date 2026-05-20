@@ -546,6 +546,7 @@ function LoadDetailPage() {
             </CardContent>
           </Card>
         </div>
+      </div>
     </div>
   );
 }
