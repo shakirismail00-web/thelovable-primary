@@ -51,7 +51,7 @@ function AdminUsersPage() {
 
   const createMut = useMutation({
     mutationFn: () => create({ data: form }),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["admin-users"] }); toast.success("User created"); setOpen(false); setForm({ full_name: "", email: "", password: "", role: "dispatcher" }); },
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["admin-users"] }); toast.success("User created"); setOpen(false); setForm({ full_name: "", email: "", password: "", role: "dispatcher", commission_pct: 0 }); },
     onError: (e: Error) => toast.error(e.message),
   });
 
