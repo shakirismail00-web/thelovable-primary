@@ -84,6 +84,17 @@ function AuthedLayout() {
                 <UserCog className="h-4 w-4" />
                 Users
               </Link>
+              <Link
+                to="/admin/finance"
+                className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors ${
+                  path.startsWith("/admin/finance")
+                    ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                    : "text-sidebar-foreground/80 hover:bg-sidebar-accent/60"
+                }`}
+              >
+                <Percent className="h-4 w-4" />
+                Accounts Settings
+              </Link>
             </>
           )}
         </nav>
