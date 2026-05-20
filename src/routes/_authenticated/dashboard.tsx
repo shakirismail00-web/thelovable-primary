@@ -79,7 +79,7 @@ function Dashboard() {
       carrierPay: Number(l.carrier_pay || 0),
       otherExpenses: Number(l.other_expenses || 0),
       quickPay: !!l.quick_pay,
-    }));
+    }, rates));
     const gross = breakdowns.reduce((a, b) => a + b.grossRevenue, 0);
     const net = breakdowns.reduce((a, b) => a + b.netProfit, 0);
     const expenses = gross - net;
@@ -90,7 +90,7 @@ function Dashboard() {
       .filter((l) => l.status === "delivered")
       .reduce((a, l) => a + Number(l.gross_revenue || 0), 0);
     return { gross, net, expenses, margin, active, completed, pendingPayments, total: loads.length };
-  }, [loads]);
+  }, [loads, rates]);
 
   const trend = useMemo(() => {
     const buckets = new Map<string, { date: string; revenue: number; profit: number }>();
