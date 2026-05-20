@@ -13,6 +13,7 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { SearchableCombobox } from "@/components/SearchableCombobox";
 import { fmtUSD } from "@/lib/format";
+import { computeFinancials } from "@/lib/finance";
 import { ArrowLeft, Save, X, Truck, Package, Building2, User, DollarSign, Wrench, MapPin } from "lucide-react";
 import { toast } from "sonner";
 
