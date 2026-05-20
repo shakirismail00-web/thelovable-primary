@@ -277,9 +277,9 @@ function NewLoadPage() {
           </div>
           <div className="flex items-center gap-4">
             <div className="hidden md:flex items-center gap-4 text-xs">
-              <Stat label="Gross" value={fmtUSD(fin.gross)} />
-              <Stat label="Net" value={fmtUSD(fin.net)} tone={fin.net >= 0 ? "good" : "bad"} />
-              <Stat label="Margin" value={`${fin.margin.toFixed(1)}%`} tone={fin.margin >= 15 ? "good" : fin.margin >= 0 ? "neutral" : "bad"} />
+              <Stat label="Gross" value={fmtUSD(fin.grossRevenue)} />
+              <Stat label="Net" value={fmtUSD(fin.netProfit)} tone={fin.netProfit >= 0 ? "good" : "bad"} />
+              <Stat label="Margin" value={`${fin.marginPct.toFixed(1)}%`} tone={fin.marginPct >= 15 ? "good" : fin.marginPct >= 0 ? "neutral" : "bad"} />
               <Stat label="RPM" value={`$${fin.rpm.toFixed(2)}`} />
             </div>
             <Button variant="ghost" size="sm" onClick={() => { localStorage.removeItem(DRAFT_KEY); setForm(initial()); toast.success("Draft cleared"); }}>
