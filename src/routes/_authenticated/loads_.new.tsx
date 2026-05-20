@@ -16,7 +16,7 @@ import { fmtUSD } from "@/lib/format";
 import { ArrowLeft, Save, X, Truck, Package, Building2, User, DollarSign, Wrench, MapPin } from "lucide-react";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/_authenticated/loads/new")({
+export const Route = createFileRoute("/_authenticated/loads_/new")({
   component: NewLoadPage,
 });
 
