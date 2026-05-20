@@ -546,9 +546,6 @@ function LoadDetailPage() {
             </CardContent>
           </Card>
         </div>
-      </div>
-      {/* unused references kept for type safety */}
-      {void isSuperAdmin}
     </div>
   );
 }
