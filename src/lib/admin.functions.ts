@@ -25,7 +25,7 @@ export const listDispatchers = createServerFn({ method: "GET" })
 
     const { data: profiles, error: pErr } = await supabaseAdmin
       .from("profiles")
-      .select("id, full_name, email, status, created_at")
+      .select("id, full_name, email, status, created_at, commission_pct")
       .order("created_at", { ascending: false });
     if (pErr) throw new Error(pErr.message);
 
