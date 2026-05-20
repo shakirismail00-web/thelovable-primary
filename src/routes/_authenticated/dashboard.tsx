@@ -102,13 +102,13 @@ function Dashboard() {
         carrierPay: Number(l.carrier_pay || 0),
         otherExpenses: Number(l.other_expenses || 0),
         quickPay: !!l.quick_pay,
-      });
+      }, rates);
       b.revenue += f.grossRevenue;
       b.profit += f.netProfit;
       buckets.set(k, b);
     });
     return Array.from(buckets.values()).sort((a, b) => a.date.localeCompare(b.date));
-  }, [loads]);
+  }, [loads, rates]);
 
   const byStatus = useMemo(() => {
     const counts: Record<string, number> = {};
