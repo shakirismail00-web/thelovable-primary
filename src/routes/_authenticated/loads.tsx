@@ -21,6 +21,7 @@ const STATUSES = ["pending", "booked", "in_transit", "delivered", "tonu", "cance
 
 function LoadsPage() {
   const { isSuperAdmin } = useAuth();
+  const rates = useFinanceRates();
   const qc = useQueryClient();
 
   const loadsQ = useQuery({
