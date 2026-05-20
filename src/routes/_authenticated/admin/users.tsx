@@ -159,7 +159,7 @@ function AdminUsersPage() {
                   </tr>
                 );
               })}
-              {(usersQ.data ?? []).length === 0 && <tr><td colSpan={5} className="px-4 py-10 text-center text-muted-foreground">No users.</td></tr>}
+              {(usersQ.data ?? []).length === 0 && <tr><td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">No users.</td></tr>}
             </tbody>
           </table>
         </Card>
