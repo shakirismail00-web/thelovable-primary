@@ -2,7 +2,7 @@
 // Rates are configurable via the Accounts Settings panel (finance_settings table).
 // These defaults apply only when no settings row is loaded yet.
 export const DEFAULT_FINANCE_RATES: FinanceRates = {
-  standardFactoringRate: 0.02,   // 2% on broker margin, always
+  standardFactoringRate: 0.02,   // 2% on gross revenue, always
   quickPayRate: 0.07,            // 7% of carrier pay, only if quick pay
   quickPayFactoringShare: 0.03,  // 3% external (factoring co.)
   quickPayCompanyShare: 0.04,    // 4% internal profit
@@ -62,7 +62,7 @@ export function computeFinancials(
   const miles = num(input.miles);
 
   const grossMargin = grossRevenue - carrierPay;
-  const standardFactoringFee = rates.standardFactoringRate * Math.max(0, grossMargin);
+  const standardFactoringFee = rates.standardFactoringRate * Math.max(0, grossRevenue);
 
   const quickPayDeduction = quickPayApplied ? rates.quickPayRate * carrierPay : 0;
   const quickPayFactoringShare = quickPayApplied ? rates.quickPayFactoringShare * carrierPay : 0;
