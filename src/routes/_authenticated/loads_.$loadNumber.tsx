@@ -99,6 +99,11 @@ function LoadDetailPage() {
     queryFn: async () => (await supabase.from("load_status_history").select("*").eq("load_id", loadId!).order("created_at", { ascending: false })).data ?? [],
     enabled: !!loadId,
   });
+  const activityQ = useQuery({
+    queryKey: ["load-activity-log", loadId],
+    queryFn: async () => (await supabase.from("load_activity_log").select("*").eq("load_id", loadId!).order("created_at", { ascending: false })).data ?? [],
+    enabled: !!loadId,
+  });
   const profilesQ = useQuery({
     queryKey: ["profiles-min"],
     queryFn: async () => (await supabase.from("profiles").select("id,full_name,email")).data ?? [],
