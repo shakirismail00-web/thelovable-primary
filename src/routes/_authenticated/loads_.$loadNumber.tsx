@@ -545,7 +545,48 @@ function LoadDetailPage() {
                     <div className="text-xs text-muted-foreground mt-1">
                       {n.author_user_id ? profileMap.get(n.author_user_id) || "—" : "—"} · {new Date(n.created_at).toLocaleString()}
                     </div>
+        </div>
+
+        {/* Change Log */}
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm flex items-center gap-2">
+              <ClipboardList className="h-4 w-4" />Change Log
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="relative pl-6 space-y-4">
+              <div className="absolute left-[11px] top-2 bottom-2 w-px bg-border" />
+              {(activityQ.data ?? []).map((a) => {
+                const ts = new Date(a.created_at);
+                const actor = a.actor_user_id ? profileMap.get(a.actor_user_id) || "system" : "system";
+                const action = a.action.replace(/_/g, " ");
+                return (
+                  <div key={a.id} className="relative">
+                    <div className="absolute -left-[18px] top-1 h-2.5 w-2.5 rounded-full bg-chart-3 ring-4 ring-background" />
+                    <div className="text-sm">
+                      <span className="font-medium capitalize">{action}</span>
+                      {a.field_changed && (
+                        <span className="text-muted-foreground">
+                          {" "}— <span className="font-mono">{a.field_changed}</span>:{" "}
+                          <span className="capitalize">{a.old_value?.replace(/_/g, " ") || "—"}</span>
+                          <span className="mx-1">→</span>
+                          <span className="capitalize text-foreground">{a.new_value?.replace(/_/g, " ") || "—"}</span>
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-xs text-muted-foreground">
+                      {ts.toLocaleDateString()} {ts.toLocaleTimeString()} · {actor}
+                    </div>
                   </div>
+                );
+              })}
+              {(activityQ.data ?? []).length === 0 && (
+                <div className="text-sm text-muted-foreground">No changes recorded yet.</div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
                 ))}
                 {(notesQ.data ?? []).length === 0 && <div className="text-sm text-muted-foreground text-center py-4">No notes yet.</div>}
               </div>
