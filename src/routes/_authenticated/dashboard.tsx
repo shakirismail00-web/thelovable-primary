@@ -72,12 +72,15 @@ function Dashboard() {
   const loads = loadsQuery.data ?? [];
 
   const kpis = useMemo(() => {
-    const sum = (k: keyof Load) => loads.reduce((a, l) => a + Number(l[k] || 0), 0);
-    const gross = sum("gross_revenue");
-    const carrierPay = sum("carrier_pay");
-    const other = sum("other_expenses");
-    const expenses = carrierPay + other;
-    const net = gross - expenses;
+    const breakdowns = loads.map((l) => computeFinancials({
+      grossRevenue: Number(l.gross_revenue || 0),
+      carrierPay: Number(l.carrier_pay || 0),
+      otherExpenses: Number(l.other_expenses || 0),
+      quickPay: !!l.quick_pay,
+    }));
+    const gross = breakdowns.reduce((a, b) => a + b.grossRevenue, 0);
+    const net = breakdowns.reduce((a, b) => a + b.netProfit, 0);
+    const expenses = gross - net;
     const margin = gross > 0 ? net / gross : 0;
     const active = loads.filter((l) => ["pending", "in_transit"].includes(l.status)).length;
     const completed = loads.filter((l) => ["delivered", "paid"].includes(l.status)).length;
