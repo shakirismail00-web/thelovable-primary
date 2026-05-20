@@ -503,8 +503,14 @@ function NewLoadPage() {
                 <Grid>
                   <F label="Gross Revenue ($)"><Input type="number" value={form.gross_revenue} onChange={(e) => set("gross_revenue", e.target.value)} /></F>
                   <F label="Carrier Pay ($)"><Input type="number" value={form.carrier_pay} onChange={(e) => set("carrier_pay", e.target.value)} /></F>
-                  <F label="Dispatcher Commission ($)"><Input type="number" value={form.dispatcher_commission} onChange={(e) => set("dispatcher_commission", e.target.value)} /></F>
-                  <F label="Factoring Fee ($)"><Input type="number" value={form.factoring_fee} onChange={(e) => set("factoring_fee", e.target.value)} /></F>
+                  <F label="Dispatcher Commission ($)">
+                    <Input
+                      type="number"
+                      value={form.dispatcher_commission}
+                      disabled={!isSuperAdmin}
+                      onChange={(e) => set("dispatcher_commission", e.target.value)}
+                    />
+                  </F>
                   <F label="Lumper Fee ($)"><Input type="number" value={form.lumper_fee} onChange={(e) => set("lumper_fee", e.target.value)} /></F>
                   <F label="Detention ($)"><Input type="number" value={form.detention} onChange={(e) => set("detention", e.target.value)} /></F>
                   <F label="Layover ($)"><Input type="number" value={form.layover} onChange={(e) => set("layover", e.target.value)} /></F>
@@ -512,9 +518,6 @@ function NewLoadPage() {
                   <F label="Quick Pay">
                     <div className="flex items-center h-9"><Switch checked={form.quick_pay} onCheckedChange={(v) => set("quick_pay", v)} /></div>
                   </F>
-                  {form.quick_pay && (
-                    <F label="Quick Pay Fee ($)"><Input type="number" value={form.quick_pay_fee} onChange={(e) => set("quick_pay_fee", e.target.value)} /></F>
-                  )}
                   <F label="Payment Status">
                     <Select value={form.payment_status} onValueChange={(v) => set("payment_status", v)}>
                       <SelectTrigger><SelectValue /></SelectTrigger>
