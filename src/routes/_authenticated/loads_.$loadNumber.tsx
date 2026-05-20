@@ -610,6 +610,3 @@ function Stop({ color, title, address, time, contact, phone, instructions, badge
     </div>
   );
 }
-
-// Local icon import for Wrench (used inline above)
-import { Wrench } from "lucide-react";
