@@ -545,6 +545,12 @@ function LoadDetailPage() {
                     <div className="text-xs text-muted-foreground mt-1">
                       {n.author_user_id ? profileMap.get(n.author_user_id) || "—" : "—"} · {new Date(n.created_at).toLocaleString()}
                     </div>
+                  </div>
+                ))}
+                {(notesQ.data ?? []).length === 0 && <div className="text-sm text-muted-foreground text-center py-4">No notes yet.</div>}
+              </div>
+            </CardContent>
+          </Card>
         </div>
 
         {/* Change Log */}
@@ -587,12 +593,6 @@ function LoadDetailPage() {
             </div>
           </CardContent>
         </Card>
-                ))}
-                {(notesQ.data ?? []).length === 0 && <div className="text-sm text-muted-foreground text-center py-4">No notes yet.</div>}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
       </div>
     </div>
   );
