@@ -14,7 +14,7 @@ import { StatusPill } from "@/components/StatusPill";
 import { Plus, Trash2, KeyRound } from "lucide-react";
 import { toast } from "sonner";
 import {
-  listDispatchers, createDispatcher, setUserStatus, setUserRole, deleteUser, updatePassword,
+  listDispatchers, createDispatcher, setUserStatus, setUserRole, deleteUser, updatePassword, setUserCommission,
 } from "@/lib/admin.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/users")({
