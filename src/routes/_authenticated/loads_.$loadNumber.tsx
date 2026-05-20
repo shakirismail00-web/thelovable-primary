@@ -240,16 +240,35 @@ function LoadDetailPage() {
     Array.from(files).forEach((f) => uploadDoc.mutate(f));
   };
 
-  // ── Generated PDF docs (RateCon / BOL) ──
+  // ── Generated PDF docs (RateCon / BOL / Invoice) ──
   const generateDoc = useMutation({
-    mutationFn: async (kind: "rate_confirmation" | "bol") => {
+    mutationFn: async (kind: "rate_confirmation" | "bol" | "invoice") => {
       if (!load || !user) throw new Error("Not ready");
       const dispatcherName = profileMap.get(load.assigned_dispatcher_id) || "—";
-      const doc = kind === "rate_confirmation"
-        ? generateRateCon(load, dispatcherName)
-        : generateBOL(load);
+      let doc;
+      let prefix: string;
+      let invoiceTotal = 0;
+      if (kind === "rate_confirmation") {
+        doc = generateRateCon(load, dispatcherName);
+        prefix = "RateCon";
+      } else if (kind === "bol") {
+        doc = generateBOL(load);
+        prefix = "BOL";
+      } else {
+        const invNum = generateInvoiceNumber(load.load_number);
+        const invDate = new Date();
+        const terms = "Net 30";
+        const dueDate = new Date(invDate.getTime() + 30 * 24 * 60 * 60 * 1000);
+        doc = generateInvoice(load, { invoiceNumber: invNum, invoiceDate: invDate, dueDate, paymentTerms: terms });
+        prefix = `Invoice-${invNum}`;
+        invoiceTotal =
+          Number(load.gross_revenue || 0) +
+          Number(load.detention || 0) +
+          Number(load.lumper_fee || 0) +
+          Number(load.layover || 0);
+      }
       const blob = doc.output("blob");
-      const fileName = `${kind === "rate_confirmation" ? "RateCon" : "BOL"}-${load.load_number}-${Date.now()}.pdf`;
+      const fileName = `${prefix}-${load.load_number}-${Date.now()}.pdf`;
       const path = `${user.id}/${load.id}/${fileName}`;
       const { error: upErr } = await supabase.storage
         .from("load-documents")
@@ -270,6 +289,15 @@ function LoadDetailPage() {
         uploaded_by: user.id,
       });
       if (insErr) throw insErr;
+      if (kind === "invoice") {
+        await supabase.from("invoices").insert({
+          load_id: load.id,
+          assigned_dispatcher_id: load.assigned_dispatcher_id,
+          amount: invoiceTotal,
+          status: "pending",
+        });
+        await supabase.from("loads").update({ invoice_status: "invoiced" }).eq("id", load.id);
+      }
       // Open preview in a new tab immediately
       const url = URL.createObjectURL(blob);
       window.open(url, "_blank");
@@ -278,7 +306,10 @@ function LoadDetailPage() {
     },
     onSuccess: (kind) => {
       qc.invalidateQueries({ queryKey: ["load-docs", loadId] });
-      toast.success(`${kind === "rate_confirmation" ? "Rate Confirmation" : "BOL"} generated`);
+      qc.invalidateQueries({ queryKey: ["load-detail", loadNumber] });
+      qc.invalidateQueries({ queryKey: ["invoices"] });
+      const label = kind === "rate_confirmation" ? "Rate Confirmation" : kind === "bol" ? "BOL" : "Invoice";
+      toast.success(`${label} generated`);
     },
     onError: (e: Error) => toast.error(e.message),
   });
