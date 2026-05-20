@@ -381,7 +381,7 @@ function LoadDetailPage() {
           <Button variant="outline" size="sm" onClick={() => generateDoc.mutate("bol")} disabled={generateDoc.isPending}>
             <ClipboardList className="h-4 w-4 mr-1" />Generate BOL
           </Button>
-          <Button variant="outline" size="sm" onClick={() => toast.info("Invoice PDF coming soon")}>
+          <Button variant="outline" size="sm" onClick={() => generateDoc.mutate("invoice")} disabled={generateDoc.isPending}>
             <Receipt className="h-4 w-4 mr-1" />Generate Invoice
           </Button>
           <Button variant="outline" size="sm" onClick={() => toast.info("Send to carrier coming soon")}>
