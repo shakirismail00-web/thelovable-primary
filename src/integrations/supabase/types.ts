@@ -290,6 +290,135 @@ export type Database = {
         }
         Relationships: []
       }
+      load_notes: {
+        Row: {
+          assigned_dispatcher_id: string
+          author_user_id: string | null
+          body: string
+          created_at: string
+          id: string
+          load_id: string
+        }
+        Insert: {
+          assigned_dispatcher_id: string
+          author_user_id?: string | null
+          body: string
+          created_at?: string
+          id?: string
+          load_id: string
+        }
+        Update: {
+          assigned_dispatcher_id?: string
+          author_user_id?: string | null
+          body?: string
+          created_at?: string
+          id?: string
+          load_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "load_notes_load_id_fkey"
+            columns: ["load_id"]
+            isOneToOne: false
+            referencedRelation: "loads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      load_status_history: {
+        Row: {
+          actor_user_id: string | null
+          assigned_dispatcher_id: string
+          created_at: string
+          from_status: string | null
+          id: string
+          load_id: string
+          note: string | null
+          to_status: string
+        }
+        Insert: {
+          actor_user_id?: string | null
+          assigned_dispatcher_id: string
+          created_at?: string
+          from_status?: string | null
+          id?: string
+          load_id: string
+          note?: string | null
+          to_status: string
+        }
+        Update: {
+          actor_user_id?: string | null
+          assigned_dispatcher_id?: string
+          created_at?: string
+          from_status?: string | null
+          id?: string
+          load_id?: string
+          note?: string | null
+          to_status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "load_status_history_load_id_fkey"
+            columns: ["load_id"]
+            isOneToOne: false
+            referencedRelation: "loads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      load_stops: {
+        Row: {
+          address: string | null
+          appointment_time: string | null
+          assigned_dispatcher_id: string
+          contact_name: string | null
+          contact_phone: string | null
+          created_at: string
+          facility_name: string | null
+          id: string
+          instructions: string | null
+          load_id: string
+          sequence: number
+          stop_type: string
+        }
+        Insert: {
+          address?: string | null
+          appointment_time?: string | null
+          assigned_dispatcher_id: string
+          contact_name?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          facility_name?: string | null
+          id?: string
+          instructions?: string | null
+          load_id: string
+          sequence?: number
+          stop_type?: string
+        }
+        Update: {
+          address?: string | null
+          appointment_time?: string | null
+          assigned_dispatcher_id?: string
+          contact_name?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          facility_name?: string | null
+          id?: string
+          instructions?: string | null
+          load_id?: string
+          sequence?: number
+          stop_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "load_stops_load_id_fkey"
+            columns: ["load_id"]
+            isOneToOne: false
+            referencedRelation: "loads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       loads: {
         Row: {
           assigned_dispatcher_id: string
