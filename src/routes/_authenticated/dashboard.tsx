@@ -120,8 +120,14 @@ function Dashboard() {
     loads.forEach((l) => {
       const id = l.assigned_dispatcher_id;
       const e = map.get(id) ?? { id, revenue: 0, profit: 0, loads: 0 };
-      e.revenue += Number(l.gross_revenue || 0);
-      e.profit += Number(l.gross_revenue || 0) - Number(l.carrier_pay || 0) - Number(l.other_expenses || 0);
+      const f = computeFinancials({
+        grossRevenue: Number(l.gross_revenue || 0),
+        carrierPay: Number(l.carrier_pay || 0),
+        otherExpenses: Number(l.other_expenses || 0),
+        quickPay: !!l.quick_pay,
+      });
+      e.revenue += f.grossRevenue;
+      e.profit += f.netProfit;
       e.loads += 1;
       map.set(id, e);
     });
