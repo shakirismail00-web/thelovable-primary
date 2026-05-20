@@ -19,7 +19,7 @@ import {
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
-import { generateRateCon, generateBOL } from "@/lib/pdf-docs";
+import { generateRateCon, generateBOL, generateInvoice, generateInvoiceNumber } from "@/lib/pdf-docs";
 
 export const Route = createFileRoute("/_authenticated/loads_/$loadNumber")({
   component: LoadDetailPage,
