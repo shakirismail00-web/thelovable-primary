@@ -142,9 +142,8 @@ function NewLoadPage() {
     queryFn: async () => (await supabase.from("drivers").select("*").order("name")).data ?? [],
   });
   const dispatchersQ = useQuery({
-    queryKey: ["dispatchers-all"],
-    enabled: !!isSuperAdmin,
-    queryFn: async () => (await supabase.from("profiles").select("id,full_name,email").order("full_name")).data ?? [],
+    queryKey: ["dispatchers-all-with-commission"],
+    queryFn: async () => (await supabase.from("profiles").select("id,full_name,email,commission_pct").order("full_name")).data ?? [],
   });
 
   const selectedShipper = shippersQ.data?.find((s) => s.id === form.shipper_id);
