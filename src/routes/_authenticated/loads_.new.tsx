@@ -561,6 +561,10 @@ function NewLoadPage() {
                         </>
                       )}
                       <Calc label="Other Expenses" value={`− ${fmtUSD(fin.otherExpenses)}`} />
+                      <Calc
+                        label={`User Commission (${userCommissionPct.toFixed(2)}% of Dispatcher)`}
+                        value={fmtUSD(userCommission)}
+                      />
                       <Calc label="Net Profit" value={fmtUSD(fin.netProfit)} tone={fin.netProfit >= 0 ? "good" : "bad"} />
                       <Calc label="Margin %" value={`${fin.marginPct.toFixed(1)}%`} tone={fin.marginPct >= 15 ? "good" : fin.marginPct >= 0 ? "neutral" : "bad"} />
                       <Calc label="RPM" value={`$${fin.rpm.toFixed(2)}`} />
