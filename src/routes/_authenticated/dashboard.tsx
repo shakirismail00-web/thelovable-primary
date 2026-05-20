@@ -95,8 +95,14 @@ function Dashboard() {
     loads.forEach((l) => {
       const k = l.created_at.slice(0, 10);
       const b = buckets.get(k) ?? { date: k, revenue: 0, profit: 0 };
-      b.revenue += Number(l.gross_revenue || 0);
-      b.profit += Number(l.gross_revenue || 0) - Number(l.carrier_pay || 0) - Number(l.other_expenses || 0);
+      const f = computeFinancials({
+        grossRevenue: Number(l.gross_revenue || 0),
+        carrierPay: Number(l.carrier_pay || 0),
+        otherExpenses: Number(l.other_expenses || 0),
+        quickPay: !!l.quick_pay,
+      });
+      b.revenue += f.grossRevenue;
+      b.profit += f.netProfit;
       buckets.set(k, b);
     });
     return Array.from(buckets.values()).sort((a, b) => a.date.localeCompare(b.date));
