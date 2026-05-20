@@ -127,7 +127,7 @@ function Dashboard() {
         carrierPay: Number(l.carrier_pay || 0),
         otherExpenses: Number(l.other_expenses || 0),
         quickPay: !!l.quick_pay,
-      });
+      }, rates);
       e.revenue += f.grossRevenue;
       e.profit += f.netProfit;
       e.loads += 1;
@@ -137,7 +137,7 @@ function Dashboard() {
     return Array.from(map.values())
       .map((r) => ({ ...r, name: profiles.find((p) => p.id === r.id)?.full_name || profiles.find((p) => p.id === r.id)?.email || "Unknown" }))
       .sort((a, b) => b.profit - a.profit);
-  }, [loads, isSuperAdmin, profilesQuery.data]);
+  }, [loads, isSuperAdmin, profilesQuery.data, rates]);
 
   const PIE_COLORS = ["oklch(0.68 0.18 38)", "oklch(0.7 0.16 155)", "oklch(0.7 0.14 220)", "oklch(0.8 0.16 85)", "oklch(0.6 0.2 320)"];
 
