@@ -538,12 +538,12 @@ function NewLoadPage() {
                       <Calc label="Gross Revenue" value={fmtUSD(fin.grossRevenue)} />
                       <Calc label="Carrier Pay" value={fmtUSD(fin.carrierPay)} />
                       <Calc label="Gross Margin" value={fmtUSD(fin.grossMargin)} />
-                      <Calc label="Standard Factoring (2%)" value={`− ${fmtUSD(fin.standardFactoringFee)}`} tone="bad" />
+                      <Calc label={`Standard Factoring (${(rates.standardFactoringRate * 100).toFixed(2)}%)`} value={`− ${fmtUSD(fin.standardFactoringFee)}`} tone="bad" />
                       {fin.quickPayApplied && (
                         <>
-                          <Calc label="Quick Pay (7%)" value={`− ${fmtUSD(fin.quickPayDeduction)}`} tone="bad" />
-                          <Calc label="QP Factoring Share (3%)" value={fmtUSD(fin.quickPayFactoringShare)} />
-                          <Calc label="Company QP Profit (4%)" value={`+ ${fmtUSD(fin.quickPayCompanyShare)}`} tone="good" />
+                          <Calc label={`Quick Pay (${(rates.quickPayRate * 100).toFixed(2)}%)`} value={`− ${fmtUSD(fin.quickPayDeduction)}`} tone="bad" />
+                          <Calc label={`QP Factoring Share (${(rates.quickPayFactoringShare * 100).toFixed(2)}%)`} value={fmtUSD(fin.quickPayFactoringShare)} />
+                          <Calc label={`Company QP Profit (${(rates.quickPayCompanyShare * 100).toFixed(2)}%)`} value={`+ ${fmtUSD(fin.quickPayCompanyShare)}`} tone="good" />
                           <Calc label="Final Carrier Pay" value={fmtUSD(fin.finalCarrierPay)} />
                         </>
                       )}
