@@ -57,7 +57,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Freightline TMS" },
+      { title: "Stellarship TMS" },
       { name: "description", content: "Transportation Management System for freight, drivers, carriers, and dispatchers." },
     ],
     links: [{ rel: "stylesheet", href: appCss }],

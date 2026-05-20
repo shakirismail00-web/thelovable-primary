@@ -44,7 +44,7 @@ function AuthedLayout() {
             <Truck className="h-5 w-5 text-primary" />
           </div>
           <div>
-            <div className="text-sm font-semibold">Freightline</div>
+            <div className="text-sm font-semibold">Stellarship</div>
             <div className="text-[10px] uppercase tracking-wider text-muted-foreground">TMS</div>
           </div>
         </div>
