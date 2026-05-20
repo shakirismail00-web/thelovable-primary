@@ -126,6 +126,7 @@ function LoadDetailPage() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["load-detail", loadNumber] });
       qc.invalidateQueries({ queryKey: ["load-status-history", loadId] });
+      qc.invalidateQueries({ queryKey: ["load-activity-log", loadId] });
       qc.invalidateQueries({ queryKey: ["loads"] });
       toast.success("Status updated");
     },
