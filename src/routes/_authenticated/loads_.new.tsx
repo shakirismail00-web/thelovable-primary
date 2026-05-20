@@ -542,8 +542,12 @@ function NewLoadPage() {
                       {fin.quickPayApplied && (
                         <>
                           <Calc label={`Quick Pay (${(rates.quickPayRate * 100).toFixed(2)}%)`} value={`− ${fmtUSD(fin.quickPayDeduction)}`} tone="bad" />
-                          <Calc label={`QP Factoring Share (${(rates.quickPayFactoringShare * 100).toFixed(2)}%)`} value={fmtUSD(fin.quickPayFactoringShare)} />
-                          <Calc label={`Company QP Profit (${(rates.quickPayCompanyShare * 100).toFixed(2)}%)`} value={`+ ${fmtUSD(fin.quickPayCompanyShare)}`} tone="good" />
+                          {isSuperAdmin && (
+                            <>
+                              <Calc label={`QP Factoring Share (${(rates.quickPayFactoringShare * 100).toFixed(2)}%)`} value={fmtUSD(fin.quickPayFactoringShare)} />
+                              <Calc label={`Company QP Profit (${(rates.quickPayCompanyShare * 100).toFixed(2)}%)`} value={`+ ${fmtUSD(fin.quickPayCompanyShare)}`} tone="good" />
+                            </>
+                          )}
                           <Calc label="Final Carrier Pay" value={fmtUSD(fin.finalCarrierPay)} />
                         </>
                       )}
