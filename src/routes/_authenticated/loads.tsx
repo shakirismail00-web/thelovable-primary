@@ -53,7 +53,7 @@ function LoadsPage() {
 
   const updateStatus = useMutation({
     mutationFn: async ({ id, status }: { id: string; status: string }) => {
-      const { error } = await supabase.from("loads").update({ status }).eq("id", id);
+      const { error } = await supabase.from("loads").update({ status: status as "pending" }).eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["loads"] }); toast.success("Status updated"); },
