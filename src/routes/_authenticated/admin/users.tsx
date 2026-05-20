@@ -78,6 +78,12 @@ function AdminUsersPage() {
     onSuccess: () => { toast.success("Password reset"); setPwOpen(null); setNewPw(""); },
     onError: (e: Error) => toast.error(e.message),
   });
+  const commMut = useMutation({
+    mutationFn: (v: { user_id: string; commission_pct: number }) => setComm({ data: v }),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ["admin-users"] }); toast.success("Commission updated"); },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
 
   return (
     <>
