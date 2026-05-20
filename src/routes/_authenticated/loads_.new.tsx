@@ -181,8 +181,8 @@ function NewLoadPage() {
       otherExpenses,
       quickPay: form.quick_pay,
       miles: num(form.total_miles),
-    });
-  }, [form]);
+    }, rates);
+  }, [form, rates]);
 
   const create = useMutation({
     mutationFn: async () => {
