@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { fmtUSD, fmtNum, exportCsv } from "@/lib/format";
+import { computeFinancials } from "@/lib/finance";
 import {
   Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
@@ -22,6 +23,7 @@ type Load = {
   id: string; load_number: string; assigned_dispatcher_id: string;
   customer_name: string | null; carrier_id: string | null;
   status: string; gross_revenue: number; carrier_pay: number; other_expenses: number;
+  quick_pay: boolean | null;
   created_at: string; delivery_date: string | null;
 };
 
@@ -70,12 +72,15 @@ function Dashboard() {
   const loads = loadsQuery.data ?? [];
 
   const kpis = useMemo(() => {
-    const sum = (k: keyof Load) => loads.reduce((a, l) => a + Number(l[k] || 0), 0);
-    const gross = sum("gross_revenue");
-    const carrierPay = sum("carrier_pay");
-    const other = sum("other_expenses");
-    const expenses = carrierPay + other;
-    const net = gross - expenses;
+    const breakdowns = loads.map((l) => computeFinancials({
+      grossRevenue: Number(l.gross_revenue || 0),
+      carrierPay: Number(l.carrier_pay || 0),
+      otherExpenses: Number(l.other_expenses || 0),
+      quickPay: !!l.quick_pay,
+    }));
+    const gross = breakdowns.reduce((a, b) => a + b.grossRevenue, 0);
+    const net = breakdowns.reduce((a, b) => a + b.netProfit, 0);
+    const expenses = gross - net;
     const margin = gross > 0 ? net / gross : 0;
     const active = loads.filter((l) => ["pending", "in_transit"].includes(l.status)).length;
     const completed = loads.filter((l) => ["delivered", "paid"].includes(l.status)).length;
@@ -90,8 +95,14 @@ function Dashboard() {
     loads.forEach((l) => {
       const k = l.created_at.slice(0, 10);
       const b = buckets.get(k) ?? { date: k, revenue: 0, profit: 0 };
-      b.revenue += Number(l.gross_revenue || 0);
-      b.profit += Number(l.gross_revenue || 0) - Number(l.carrier_pay || 0) - Number(l.other_expenses || 0);
+      const f = computeFinancials({
+        grossRevenue: Number(l.gross_revenue || 0),
+        carrierPay: Number(l.carrier_pay || 0),
+        otherExpenses: Number(l.other_expenses || 0),
+        quickPay: !!l.quick_pay,
+      });
+      b.revenue += f.grossRevenue;
+      b.profit += f.netProfit;
       buckets.set(k, b);
     });
     return Array.from(buckets.values()).sort((a, b) => a.date.localeCompare(b.date));
@@ -109,8 +120,14 @@ function Dashboard() {
     loads.forEach((l) => {
       const id = l.assigned_dispatcher_id;
       const e = map.get(id) ?? { id, revenue: 0, profit: 0, loads: 0 };
-      e.revenue += Number(l.gross_revenue || 0);
-      e.profit += Number(l.gross_revenue || 0) - Number(l.carrier_pay || 0) - Number(l.other_expenses || 0);
+      const f = computeFinancials({
+        grossRevenue: Number(l.gross_revenue || 0),
+        carrierPay: Number(l.carrier_pay || 0),
+        otherExpenses: Number(l.other_expenses || 0),
+        quickPay: !!l.quick_pay,
+      });
+      e.revenue += f.grossRevenue;
+      e.profit += f.netProfit;
       e.loads += 1;
       map.set(id, e);
     });

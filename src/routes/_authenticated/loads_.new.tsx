@@ -13,6 +13,7 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { SearchableCombobox } from "@/components/SearchableCombobox";
 import { fmtUSD } from "@/lib/format";
+import { computeFinancials } from "@/lib/finance";
 import { ArrowLeft, Save, X, Truck, Package, Building2, User, DollarSign, Wrench, MapPin } from "lucide-react";
 import { toast } from "sonner";
 
@@ -160,19 +161,25 @@ function NewLoadPage() {
     }));
   };
 
-  // Derived financials
+  // Derived financials — uses centralized engine (fixed 2% standard factoring,
+  // 7% quick pay split 3% external / 4% internal). Detention & layover increase
+  // gross revenue; lumper / dispatcher commission / manual factoring$ / other
+  // are rolled into Other Expenses.
   const fin = useMemo(() => {
     const num = (v: string) => Number(v) || 0;
-    const gross = num(form.gross_revenue);
-    const expenses = num(form.carrier_pay) + num(form.dispatcher_commission) + num(form.factoring_fee)
-      + num(form.lumper_fee) + num(form.other_expenses) + (form.quick_pay ? num(form.quick_pay_fee) : 0);
-    const addons = num(form.detention) + num(form.layover);
-    const totalGross = gross + addons;
-    const net = totalGross - expenses;
-    const margin = totalGross > 0 ? (net / totalGross) * 100 : 0;
-    const miles = num(form.total_miles);
-    const rpm = miles > 0 ? totalGross / miles : 0;
-    return { gross: totalGross, expenses, net, margin, rpm };
+    const totalGross = num(form.gross_revenue) + num(form.detention) + num(form.layover);
+    const otherExpenses =
+      num(form.dispatcher_commission) +
+      num(form.factoring_fee) +
+      num(form.lumper_fee) +
+      num(form.other_expenses);
+    return computeFinancials({
+      grossRevenue: totalGross,
+      carrierPay: num(form.carrier_pay),
+      otherExpenses,
+      quickPay: form.quick_pay,
+      miles: num(form.total_miles),
+    });
   }, [form]);
 
   const create = useMutation({
@@ -270,9 +277,9 @@ function NewLoadPage() {
           </div>
           <div className="flex items-center gap-4">
             <div className="hidden md:flex items-center gap-4 text-xs">
-              <Stat label="Gross" value={fmtUSD(fin.gross)} />
-              <Stat label="Net" value={fmtUSD(fin.net)} tone={fin.net >= 0 ? "good" : "bad"} />
-              <Stat label="Margin" value={`${fin.margin.toFixed(1)}%`} tone={fin.margin >= 15 ? "good" : fin.margin >= 0 ? "neutral" : "bad"} />
+              <Stat label="Gross" value={fmtUSD(fin.grossRevenue)} />
+              <Stat label="Net" value={fmtUSD(fin.netProfit)} tone={fin.netProfit >= 0 ? "good" : "bad"} />
+              <Stat label="Margin" value={`${fin.marginPct.toFixed(1)}%`} tone={fin.marginPct >= 15 ? "good" : fin.marginPct >= 0 ? "neutral" : "bad"} />
               <Stat label="RPM" value={`$${fin.rpm.toFixed(2)}`} />
             </div>
             <Button variant="ghost" size="sm" onClick={() => { localStorage.removeItem(DRAFT_KEY); setForm(initial()); toast.success("Draft cleared"); }}>
@@ -525,11 +532,22 @@ function NewLoadPage() {
                 <Card className="mt-6 bg-muted/20">
                   <CardHeader className="pb-2"><CardTitle className="text-sm">Live Calculation</CardTitle></CardHeader>
                   <CardContent>
-                    <div className="grid grid-cols-2 md:grid-cols-5 gap-4 text-sm">
-                      <Calc label="Total Gross" value={fmtUSD(fin.gross)} />
-                      <Calc label="Total Expenses" value={fmtUSD(fin.expenses)} />
-                      <Calc label="Net Profit" value={fmtUSD(fin.net)} tone={fin.net >= 0 ? "good" : "bad"} />
-                      <Calc label="Margin %" value={`${fin.margin.toFixed(1)}%`} tone={fin.margin >= 15 ? "good" : fin.margin >= 0 ? "neutral" : "bad"} />
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                      <Calc label="Gross Revenue" value={fmtUSD(fin.grossRevenue)} />
+                      <Calc label="Carrier Pay" value={fmtUSD(fin.carrierPay)} />
+                      <Calc label="Gross Margin" value={fmtUSD(fin.grossMargin)} />
+                      <Calc label="Standard Factoring (2%)" value={`− ${fmtUSD(fin.standardFactoringFee)}`} tone="bad" />
+                      {fin.quickPayApplied && (
+                        <>
+                          <Calc label="Quick Pay (7%)" value={`− ${fmtUSD(fin.quickPayDeduction)}`} tone="bad" />
+                          <Calc label="QP Factoring Share (3%)" value={fmtUSD(fin.quickPayFactoringShare)} />
+                          <Calc label="Company QP Profit (4%)" value={`+ ${fmtUSD(fin.quickPayCompanyShare)}`} tone="good" />
+                          <Calc label="Final Carrier Pay" value={fmtUSD(fin.finalCarrierPay)} />
+                        </>
+                      )}
+                      <Calc label="Other Expenses" value={`− ${fmtUSD(fin.otherExpenses)}`} />
+                      <Calc label="Net Profit" value={fmtUSD(fin.netProfit)} tone={fin.netProfit >= 0 ? "good" : "bad"} />
+                      <Calc label="Margin %" value={`${fin.marginPct.toFixed(1)}%`} tone={fin.marginPct >= 15 ? "good" : fin.marginPct >= 0 ? "neutral" : "bad"} />
                       <Calc label="RPM" value={`$${fin.rpm.toFixed(2)}`} />
                     </div>
                   </CardContent>
