@@ -22,6 +22,7 @@ type Load = {
   id: string; load_number: string; assigned_dispatcher_id: string;
   customer_name: string | null; carrier_id: string | null;
   status: string; gross_revenue: number; carrier_pay: number; other_expenses: number;
+  quick_pay: boolean | null;
   created_at: string; delivery_date: string | null;
 };
 
