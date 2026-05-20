@@ -49,7 +49,7 @@ function SignupPage() {
           <div className="h-10 w-10 rounded-md bg-primary/15 flex items-center justify-center">
             <Truck className="h-5 w-5 text-primary" />
           </div>
-          <span className="text-xl font-semibold tracking-tight">Freightline TMS</span>
+          <span className="text-xl font-semibold tracking-tight">Stellarship TMS</span>
         </div>
         <div className="rounded-lg border border-border bg-card p-6 shadow-xl">
           <h1 className="text-xl font-semibold mb-1">Create account</h1>
