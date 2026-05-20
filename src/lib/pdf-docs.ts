@@ -6,6 +6,15 @@ const COMPANY = {
   address: "Logistics Operations Center",
   phone: "(555) 123-4567",
   email: "ops@freightflowpro.com",
+  remit: {
+    bankName: "First National Bank",
+    accountName: "Freight Flow Pro LLC",
+    accountNumber: "•••• 4821",
+    routingNumber: "021000021",
+    swift: "FNBAUS33",
+    payableTo: "Freight Flow Pro LLC",
+    mailTo: "PO Box 1842, Dallas, TX 75201",
+  },
 };
 
 type LoadLike = {
