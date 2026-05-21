@@ -121,10 +121,10 @@ function LoginPage() {
           <div className="w-full max-w-[420px] animate-fade-in" style={{ animationDelay: "150ms", animationFillMode: "both" }}>
             {/* Mobile brand */}
             <div className="lg:hidden flex items-center justify-center gap-2.5 mb-8">
-              <div className="h-9 w-9 rounded-lg bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center">
-                <Truck className="h-4 w-4 text-primary-foreground" />
-              </div>
-              <span className="text-[15px] font-semibold tracking-tight text-white">Stellarship TMS</span>
+              <StellarshipMark size={36} />
+              <span className="text-[15px] font-semibold tracking-[0.18em] text-white" style={{ fontFamily: "'Exo 2', system-ui, sans-serif" }}>
+                STELLARSHIP
+              </span>
             </div>
 
             <div className="relative">
