@@ -255,14 +255,6 @@ export function generateRateCon(load: LoadLike, dispatcherName: string, signatur
   return doc;
 }
 
-export interface RateConSignature {
-  id: string;
-  name: string;
-  ip: string;
-  userAgent?: string;
-  signedAt: string;
-  timezone?: string;
-}
 
 export function generateBOL(load: LoadLike): jsPDF {
   const doc = new jsPDF({ unit: "mm", format: "a4" });
