@@ -111,6 +111,16 @@ function LoadDetailPage() {
     queryKey: ["profiles-min"],
     queryFn: async () => (await supabase.from("profiles").select("id,full_name,email")).data ?? [],
   });
+  const customerInvoiceQ = useQuery({
+    queryKey: ["load-customer-invoice", loadId],
+    queryFn: async () => (await supabase.from("customer_invoices").select("id, invoice_number, status, amount, paid_amount, balance, due_date").eq("load_id", loadId!).maybeSingle()).data,
+    enabled: !!loadId,
+  });
+  const carrierPaymentQ = useQuery({
+    queryKey: ["load-carrier-payment", loadId],
+    queryFn: async () => (await supabase.from("carrier_payments").select("id, carrier_invoice_number, status, amount, paid_amount, balance, due_date, invoice_received_date, delivery_date").eq("load_id", loadId!).maybeSingle()).data,
+    enabled: !!loadId,
+  });
   const profileMap = new Map((profilesQ.data ?? []).map((p) => [p.id, p.full_name || p.email || ""]));
 
   const fin = load ? computeFinancials({
@@ -132,6 +142,17 @@ function LoadDetailPage() {
       qc.invalidateQueries({ queryKey: ["load-activity-log", loadId] });
       qc.invalidateQueries({ queryKey: ["loads"] });
       toast.success("Status updated");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const regenerateFinancials = useMutation({
+    mutationFn: async () => regenerateAccountingForLoad(loadId!),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["load-customer-invoice", loadId] });
+      qc.invalidateQueries({ queryKey: ["load-carrier-payment", loadId] });
+      qc.invalidateQueries({ queryKey: ["load-detail", loadNumber] });
+      toast.success("Financials synced from load");
     },
     onError: (e: Error) => toast.error(e.message),
   });
