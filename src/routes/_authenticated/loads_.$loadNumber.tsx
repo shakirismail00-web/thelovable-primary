@@ -8,13 +8,15 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { StatusPill } from "@/components/StatusPill";
 import { fmtUSD } from "@/lib/format";
 import { computeFinancials } from "@/lib/finance";
+import { daysBetween, regenerateAccountingForLoad } from "@/lib/invoices";
 import { useFinanceRates } from "@/hooks/use-finance-settings";
 import {
   ArrowLeft, MapPin, Truck, Building2, User, Package, DollarSign, FileText,
   Upload, Download, Trash2, Send, Edit, FilePlus, Receipt, ClipboardList,
-  CheckCircle2, Circle, Clock, Plus, StickyNote, Wrench,
+  CheckCircle2, Circle, Clock, Plus, StickyNote, Wrench, RefreshCw,
 } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
@@ -109,6 +111,16 @@ function LoadDetailPage() {
     queryKey: ["profiles-min"],
     queryFn: async () => (await supabase.from("profiles").select("id,full_name,email")).data ?? [],
   });
+  const customerInvoiceQ = useQuery({
+    queryKey: ["load-customer-invoice", loadId],
+    queryFn: async () => (await supabase.from("customer_invoices").select("id, invoice_number, status, amount, paid_amount, balance, due_date").eq("load_id", loadId!).maybeSingle()).data,
+    enabled: !!loadId,
+  });
+  const carrierPaymentQ = useQuery({
+    queryKey: ["load-carrier-payment", loadId],
+    queryFn: async () => (await supabase.from("carrier_payments").select("id, carrier_invoice_number, status, amount, paid_amount, balance, due_date, invoice_received_date, delivery_date").eq("load_id", loadId!).maybeSingle()).data,
+    enabled: !!loadId,
+  });
   const profileMap = new Map((profilesQ.data ?? []).map((p) => [p.id, p.full_name || p.email || ""]));
 
   const fin = load ? computeFinancials({
@@ -126,10 +138,23 @@ function LoadDetailPage() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["load-detail", loadNumber] });
+      qc.invalidateQueries({ queryKey: ["load-customer-invoice", loadId] });
+      qc.invalidateQueries({ queryKey: ["load-carrier-payment", loadId] });
       qc.invalidateQueries({ queryKey: ["load-status-history", loadId] });
       qc.invalidateQueries({ queryKey: ["load-activity-log", loadId] });
       qc.invalidateQueries({ queryKey: ["loads"] });
       toast.success("Status updated");
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const regenerateFinancials = useMutation({
+    mutationFn: async () => regenerateAccountingForLoad(loadId!),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["load-customer-invoice", loadId] });
+      qc.invalidateQueries({ queryKey: ["load-carrier-payment", loadId] });
+      qc.invalidateQueries({ queryKey: ["load-detail", loadNumber] });
+      toast.success("Financials synced from load");
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -211,6 +236,7 @@ function LoadDetailPage() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["load-docs", loadId] });
+      qc.invalidateQueries({ queryKey: ["load-carrier-payment", loadId] });
       toast.success("Document uploaded");
     },
     onError: (e: Error) => toast.error(e.message),
@@ -247,7 +273,6 @@ function LoadDetailPage() {
       const dispatcherName = profileMap.get(load.assigned_dispatcher_id) || "—";
       let doc;
       let prefix: string;
-      let invoiceTotal = 0;
       if (kind === "rate_confirmation") {
         doc = generateRateCon(load, dispatcherName);
         prefix = "RateCon";
@@ -261,11 +286,6 @@ function LoadDetailPage() {
         const dueDate = new Date(invDate.getTime() + 30 * 24 * 60 * 60 * 1000);
         doc = generateInvoice(load, { invoiceNumber: invNum, invoiceDate: invDate, dueDate, paymentTerms: terms });
         prefix = `Invoice-${invNum}`;
-        invoiceTotal =
-          Number(load.gross_revenue || 0) +
-          Number(load.detention || 0) +
-          Number(load.lumper_fee || 0) +
-          Number(load.layover || 0);
       }
       const blob = doc.output("blob");
       const fileName = `${prefix}-${load.load_number}-${Date.now()}.pdf`;
@@ -289,15 +309,6 @@ function LoadDetailPage() {
         uploaded_by: user.id,
       });
       if (insErr) throw insErr;
-      if (kind === "invoice") {
-        await supabase.from("invoices").insert({
-          load_id: load.id,
-          assigned_dispatcher_id: load.assigned_dispatcher_id,
-          amount: invoiceTotal,
-          status: "pending",
-        });
-        await supabase.from("loads").update({ invoice_status: "invoiced" }).eq("id", load.id);
-      }
       // Open preview in a new tab immediately
       const url = URL.createObjectURL(blob);
       window.open(url, "_blank");
@@ -339,6 +350,9 @@ function LoadDetailPage() {
   const dispatcherName = profileMap.get(load.assigned_dispatcher_id) || "—";
   const bookedByName = load.booked_by_user_id ? profileMap.get(load.booked_by_user_id) || "—" : "—";
   const currentStage = stageIndex(load.status);
+  const ar = customerInvoiceQ.data;
+  const ap = carrierPaymentQ.data;
+  const apAging = ap?.invoice_received_date || ap?.delivery_date ? daysBetween(ap.invoice_received_date || ap.delivery_date) : 0;
 
   return (
     <div className="flex flex-col">
@@ -382,7 +396,7 @@ function LoadDetailPage() {
             <ClipboardList className="h-4 w-4 mr-1" />Generate BOL
           </Button>
           <Button variant="outline" size="sm" onClick={() => generateDoc.mutate("invoice")} disabled={generateDoc.isPending}>
-            <Receipt className="h-4 w-4 mr-1" />Generate Invoice
+            <Receipt className="h-4 w-4 mr-1" />Preview Invoice
           </Button>
           <Button variant="outline" size="sm" onClick={() => toast.info("Send to carrier coming soon")}>
             <Send className="h-4 w-4 mr-1" />Send to Carrier
@@ -452,14 +466,47 @@ function LoadDetailPage() {
 
           {/* Financials */}
           <Card>
-            <CardHeader className="pb-3"><CardTitle className="text-sm flex items-center gap-2"><DollarSign className="h-4 w-4" />Financials</CardTitle></CardHeader>
+            <CardHeader className="pb-3">
+              <div className="flex items-center justify-between gap-3">
+                <CardTitle className="text-sm flex items-center gap-2"><DollarSign className="h-4 w-4" />Financials</CardTitle>
+                <Button variant="ghost" size="sm" onClick={() => regenerateFinancials.mutate()} disabled={regenerateFinancials.isPending}>
+                  <RefreshCw className={cn("h-3.5 w-3.5 mr-1", regenerateFinancials.isPending && "animate-spin")} />Sync
+                </Button>
+              </div>
+            </CardHeader>
             <CardContent className="space-y-2 text-sm">
+              <div className="rounded-md border border-border p-3 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="text-xs uppercase tracking-wider text-muted-foreground">Customer side</div>
+                  {ar?.status ? <StatusPill status={ar.status} /> : null}
+                </div>
+                <FinRow label="Invoice #" value={ar?.invoice_number || "Auto-sync pending"} />
+                <FinRow label="Invoice amount" value={fmtUSD(Number(ar?.amount ?? load.gross_revenue ?? 0))} />
+                <FinRow label="Paid" value={fmtUSD(Number(ar?.paid_amount ?? 0))} />
+                <FinRow label="Balance" value={fmtUSD(Number(ar?.balance ?? ar?.amount ?? load.gross_revenue ?? 0))} bold />
+                <FinRow label="Due date" value={ar?.due_date ? new Date(ar.due_date).toLocaleDateString() : "—"} />
+              </div>
+
+              <div className="rounded-md border border-border p-3 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="text-xs uppercase tracking-wider text-muted-foreground">Carrier side</div>
+                  {ap?.status ? <StatusPill status={ap.status} /> : null}
+                </div>
+                <FinRow label="Bill #" value={ap?.carrier_invoice_number || "Auto-sync pending"} />
+                <FinRow label="Amount owed" value={fmtUSD(Number(ap?.amount ?? load.carrier_pay ?? 0))} />
+                <FinRow label="Paid" value={fmtUSD(Number(ap?.paid_amount ?? 0))} />
+                <FinRow label="Balance" value={fmtUSD(Number(ap?.balance ?? ap?.amount ?? load.carrier_pay ?? 0))} bold />
+                <FinRow label="Aging" value={ap?.status === "paid" ? "—" : `${apAging}d`} />
+                <FinRow label="Due date" value={ap?.due_date ? new Date(ap.due_date).toLocaleDateString() : "—"} />
+              </div>
+
+              <div className="border-t border-border my-2" />
               <FinRow label="Revenue" value={fmtUSD(Number(load.gross_revenue))} />
-              <FinRow label="Carrier Pay" value={fmtUSD(Number(load.carrier_pay))} />
+              <FinRow label="Carrier Cost" value={fmtUSD(Number(load.carrier_pay))} />
               <FinRow label="Factoring" value={fmtUSD(fin?.standardFactoringFee ?? 0)} muted />
               {fin?.quickPayApplied && <FinRow label="Quick Pay" value={fmtUSD(fin.quickPayDeduction)} muted />}
               <div className="border-t border-border my-2" />
-              <FinRow label="Profit" value={fmtUSD(fin?.netProfit ?? 0)} tone={(fin?.netProfit ?? 0) >= 0 ? "good" : "bad"} bold />
+              <FinRow label="Gross Profit" value={fmtUSD(fin?.netProfit ?? 0)} tone={(fin?.netProfit ?? 0) >= 0 ? "good" : "bad"} bold />
               <FinRow label="Margin" value={`${(fin?.marginPct ?? 0).toFixed(1)}%`} />
               <FinRow label="RPM" value={`$${(fin?.rpm ?? 0).toFixed(2)}`} />
               <div className="border-t border-border my-2" />
