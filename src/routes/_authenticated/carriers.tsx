@@ -61,14 +61,20 @@ function CarriersPage() {
 
   const create = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from("carriers").insert({ ...form, status: "approved" });
+      const { years_in_business, ...rest } = form;
+      const payload = {
+        ...rest,
+        years_in_business: years_in_business ? Number(years_in_business) : null,
+        status: "approved" as const,
+      };
+      const { error } = await supabase.from("carriers").insert(payload);
       if (error) throw error;
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["carriers"] });
       toast.success("Carrier added");
       setOpen(false);
-      setForm({ name: "", mc_number: "", dot_number: "", contact_name: "", contact_email: "", contact_phone: "", dispatch_email: "" });
+      setForm(emptyForm);
     },
     onError: (e: Error) => toast.error(e.message),
   });
