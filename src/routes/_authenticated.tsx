@@ -2,6 +2,7 @@ import { createFileRoute, redirect, Outlet, Link, useRouterState, useNavigate } 
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { Truck, LayoutDashboard, Package, Users, Building2, FileText, LogOut, UserCog, Percent, Mail, Wallet, PackageCheck } from "lucide-react";
+import { StellarshipMark } from "@/components/brand/StellarshipLogo";
 
 export const Route = createFileRoute("/_authenticated")({
   beforeLoad: async ({ location }) => {
