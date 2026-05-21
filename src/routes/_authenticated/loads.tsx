@@ -205,8 +205,10 @@ function LoadsPage() {
                     </tr>
                   );
                 })}
-                {(loadsQ.data ?? []).length === 0 && (
-                  <tr><td colSpan={9} className="px-4 py-10 text-center text-muted-foreground">No loads yet — click "New load" to add one.</td></tr>
+                {filteredLoads.length === 0 && (
+                  <tr><td colSpan={9} className="px-4 py-10 text-center text-muted-foreground">
+                    {(loadsQ.data ?? []).length === 0 ? "No loads yet — click \"New load\" to add one." : "No loads match your filters."}
+                  </td></tr>
                 )}
               </tbody>
             </table>
