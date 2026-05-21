@@ -208,32 +208,104 @@
     0 0 28px -6px rgba(245, 166, 35, 0.18);
 }
 
-/* Sidebar: matte black, flat — no glow on items */
-aside {
+/* ====== Premium Sidebar ====== */
+aside.app-sidebar {
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent),
-    #070707 !important;
-  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.04);
+    linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0) 40%),
+    linear-gradient(180deg, #0a0a0a 0%, #070707 60%, #050505 100%) !important;
+  backdrop-filter: blur(14px) saturate(115%);
+  -webkit-backdrop-filter: blur(14px) saturate(115%);
+  border-right: 1px solid rgba(255,255,255,0.05);
+  box-shadow:
+    inset -1px 0 0 rgba(255,255,255,0.03),
+    1px 0 24px -8px rgba(0,0,0,0.6);
 }
 
-aside a, aside button {
-  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
-  box-shadow: none !important;
+/* Faint noise texture for premium feel */
+aside.app-sidebar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size: 3px 3px;
+  opacity: 0.4;
+  mix-blend-mode: overlay;
 }
 
-aside a:hover {
-  background-color: rgba(255, 255, 255, 0.04) !important;
-  color: #f5f5f5 !important;
+aside.app-sidebar > * { position: relative; z-index: 1; }
+
+/* Nav rows — flat, minimal, no button look */
+.nav-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.005em;
+  color: #9a9a9a;
+  transition: color 180ms ease, background-color 180ms ease, transform 180ms ease;
 }
 
-/* Active nav item: flat surface + amber left accent bar, no glow */
-aside a[class*="bg-sidebar-accent"] {
-  background: rgba(245, 166, 35, 0.08) !important;
-  color: #f5a623 !important;
-  border-left: 2px solid #f5a623;
-  border-radius: 6px;
-  box-shadow: none !important;
+.nav-row svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.75;
+  color: #7a7a7a;
+  transition: color 180ms ease, transform 180ms ease, filter 180ms ease;
 }
+
+.nav-row:hover {
+  color: #eaeaea;
+  background-color: rgba(255,255,255,0.035);
+}
+.nav-row:hover svg {
+  color: #eaeaea;
+  filter: drop-shadow(0 0 6px rgba(245,166,35,0.35));
+}
+
+/* Active nav row — soft pill + left accent line */
+.nav-row.is-active {
+  color: #f5a623;
+  background: linear-gradient(90deg, rgba(245,166,35,0.10), rgba(245,166,35,0.02) 80%);
+}
+.nav-row.is-active svg {
+  color: #f5a623;
+  filter: drop-shadow(0 0 8px rgba(245,166,35,0.45));
+}
+.nav-row.is-active::before {
+  content: "";
+  position: absolute;
+  left: -10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 18px;
+  border-radius: 2px;
+  background: #f5a623;
+  box-shadow: 0 0 10px rgba(245,166,35,0.7);
+}
+
+/* Section labels */
+.nav-section-label {
+  padding: 0 0.75rem;
+  margin: 1.25rem 0 0.5rem;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #5a5a5a;
+}
+
+.nav-divider {
+  height: 1px;
+  margin: 0.75rem 0.25rem;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent);
+}
+
 
 /* Glow utility for highlighted elements */
 .amber-glow { box-shadow: 0 0 24px -4px var(--amber-glow); }

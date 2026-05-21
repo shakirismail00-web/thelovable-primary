@@ -1,8 +1,7 @@
 import { createFileRoute, redirect, Outlet, Link, useRouterState, useNavigate } from "@tanstack/react-router";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
-import { Truck, LayoutDashboard, Package, Users, Building2, FileText, Shield, LogOut, UserCog, Percent, Mail, Wallet, PackageCheck } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Truck, LayoutDashboard, Package, Users, Building2, FileText, LogOut, UserCog, Percent, Mail, Wallet, PackageCheck } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated")({
   beforeLoad: async ({ location }) => {
@@ -14,7 +13,7 @@ export const Route = createFileRoute("/_authenticated")({
   component: AuthedLayout,
 });
 
-const navItems = [
+const mainNav = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/loads", label: "Loads", icon: Package },
   { to: "/drivers", label: "Drivers", icon: Users },
@@ -23,6 +22,12 @@ const navItems = [
   { to: "/shippers", label: "Shippers", icon: Building2 },
   { to: "/invoices", label: "Invoices", icon: FileText },
   { to: "/expenses", label: "Company Expenses", icon: Wallet },
+] as const;
+
+const adminNav = [
+  { to: "/admin/users", label: "Users", icon: UserCog },
+  { to: "/admin/finance", label: "Account Settings", icon: Percent },
+  { to: "/admin/email-settings", label: "Email Settings", icon: Mail },
 ] as const;
 
 function AuthedLayout() {
@@ -38,97 +43,72 @@ function AuthedLayout() {
     );
   }
 
+  const isActive = (to: string) => path === to || path.startsWith(to + "/");
+  const initial = (user?.email ?? "?").charAt(0).toUpperCase();
+  const roleLabel = role === "super_admin" ? "Super Admin" : "Dispatcher";
+
   return (
     <div className="min-h-screen flex bg-background text-foreground">
-      <aside className="w-60 shrink-0 bg-sidebar border-r border-sidebar-border flex flex-col">
-        <div className="px-5 py-5 flex items-center gap-2 border-b border-sidebar-border">
-          <div className="h-9 w-9 rounded-md bg-primary/15 flex items-center justify-center">
-            <Truck className="h-5 w-5 text-primary" />
+      <aside className="app-sidebar relative w-[232px] shrink-0 flex flex-col">
+        {/* Brand */}
+        <div className="px-5 pt-5 pb-4 flex items-center gap-2.5">
+          <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-primary/25 to-primary/5 ring-1 ring-primary/30 flex items-center justify-center">
+            <Truck className="h-4 w-4 text-primary" />
           </div>
-          <div>
-            <div className="text-sm font-semibold">Stellarship</div>
-            <div className="text-[10px] uppercase tracking-wider text-muted-foreground">TMS</div>
+          <div className="leading-tight">
+            <div className="text-[13px] font-semibold tracking-tight text-foreground">Stellarship</div>
+            <div className="text-[9px] uppercase tracking-[0.18em] text-muted-foreground/70">TMS</div>
           </div>
         </div>
 
-        <nav className="flex-1 p-3 space-y-1">
-          {navItems.map(({ to, label, icon: Icon }) => {
-            const active = path === to || path.startsWith(to + "/");
-            return (
-              <Link
-                key={to}
-                to={to}
-                className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors ${
-                  active
-                    ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                    : "text-sidebar-foreground/80 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground"
-                }`}
-              >
-                <Icon className="h-4 w-4" />
-                {label}
+        <div className="nav-divider" />
+
+        {/* Nav */}
+        <nav className="flex-1 px-3 pb-3 overflow-y-auto">
+          <div className="nav-section-label">Main</div>
+          <div className="space-y-0.5">
+            {mainNav.map(({ to, label, icon: Icon }) => (
+              <Link key={to} to={to} className={`nav-row ${isActive(to) ? "is-active" : ""}`}>
+                <Icon />
+                <span className="truncate">{label}</span>
               </Link>
-            );
-          })}
+            ))}
+          </div>
 
           {isSuperAdmin && (
             <>
-              <div className="pt-4 pb-1 px-3 text-[10px] uppercase tracking-wider text-muted-foreground">
-                Admin
+              <div className="nav-section-label">Admin</div>
+              <div className="space-y-0.5">
+                {adminNav.map(({ to, label, icon: Icon }) => (
+                  <Link key={to} to={to} className={`nav-row ${isActive(to) ? "is-active" : ""}`}>
+                    <Icon />
+                    <span className="truncate">{label}</span>
+                  </Link>
+                ))}
               </div>
-              <Link
-                to="/admin/users"
-                className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors ${
-                  path.startsWith("/admin/users")
-                    ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                    : "text-sidebar-foreground/80 hover:bg-sidebar-accent/60"
-                }`}
-              >
-                <UserCog className="h-4 w-4" />
-                Users
-              </Link>
-              <Link
-                to="/admin/finance"
-                className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors ${
-                  path.startsWith("/admin/finance")
-                    ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                    : "text-sidebar-foreground/80 hover:bg-sidebar-accent/60"
-                }`}
-              >
-                <Percent className="h-4 w-4" />
-                Accounts Settings
-              </Link>
-              <Link
-                to="/admin/email-settings"
-                className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-colors ${
-                  path.startsWith("/admin/email-settings")
-                    ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                    : "text-sidebar-foreground/80 hover:bg-sidebar-accent/60"
-                }`}
-              >
-                <Mail className="h-4 w-4" />
-                Email Settings
-              </Link>
             </>
           )}
         </nav>
 
-        <div className="p-3 border-t border-sidebar-border">
-          <div className="px-3 py-2 text-xs">
-            <div className="font-medium truncate">{user?.email}</div>
-            <div className="flex items-center gap-1 mt-1 text-muted-foreground">
-              <Shield className="h-3 w-3" />
-              {role === "super_admin" ? "Super Admin" : "Dispatcher"}
+        {/* Footer */}
+        <div className="px-3 pb-4 pt-2">
+          <div className="nav-divider !mt-0 !mb-3" />
+          <div className="flex items-center gap-2.5 px-2 py-1.5">
+            <div className="h-8 w-8 rounded-full bg-gradient-to-br from-primary/30 to-primary/5 ring-1 ring-primary/25 flex items-center justify-center text-[12px] font-semibold text-primary">
+              {initial}
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="text-[12px] font-medium text-foreground truncate">{user?.email}</div>
+              <div className="text-[10px] text-muted-foreground/80">{roleLabel}</div>
             </div>
           </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="w-full justify-start mt-1"
+          <button
             onClick={async () => { await signOut(); navigate({ to: "/login" }); }}
+            className="nav-row w-full mt-1 text-[12px] hover:!text-destructive"
           >
-            <LogOut className="h-4 w-4 mr-2" />
-            Sign out
-          </Button>
+            <LogOut />
+            <span>Sign out</span>
+          </button>
         </div>
       </aside>
 
