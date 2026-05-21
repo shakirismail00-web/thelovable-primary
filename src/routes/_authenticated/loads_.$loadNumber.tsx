@@ -129,13 +129,15 @@ function LoadDetailPage() {
   });
   const profileMap = new Map((profilesQ.data ?? []).map((p) => [p.id, p.full_name || p.email || ""]));
 
+  const factoringEnabled = load ? (load as { factoring_enabled?: boolean }).factoring_enabled !== false : true;
+  const effectiveRates = factoringEnabled ? rates : { ...rates, standardFactoringRate: 0 };
   const fin = load ? computeFinancials({
     grossRevenue: Number(load.gross_revenue) + Number(load.detention || 0) + Number(load.layover || 0),
     carrierPay: Number(load.carrier_pay),
     otherExpenses: Number(load.dispatcher_commission || 0) + Number(load.lumper_fee || 0) + Number(load.other_expenses || 0),
     quickPay: !!load.quick_pay,
     miles: Number(load.total_miles || 0),
-  }, rates) : null;
+  }, effectiveRates) : null;
 
   const updateStatus = useMutation({
     mutationFn: async (status: string) => {

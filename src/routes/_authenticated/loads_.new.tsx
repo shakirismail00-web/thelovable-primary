@@ -78,6 +78,7 @@ type FormState = {
   other_expenses: string;
   quick_pay: boolean;
   quick_pay_fee: string;
+  factoring_enabled: boolean;
   payment_status: string;
   invoice_status: string;
   booked_by_user_id: string;
@@ -99,7 +100,7 @@ const initial = (): FormState => ({
   dimensions: "", freight_class: "", special_handling: "",
   gross_revenue: "", carrier_pay: "", dispatcher_commission: "",
   factoring_fee: "", lumper_fee: "", detention: "", layover: "", other_expenses: "",
-  quick_pay: false, quick_pay_fee: "",
+  quick_pay: false, quick_pay_fee: "", factoring_enabled: true,
   payment_status: "unpaid", invoice_status: "not_invoiced",
   booked_by_user_id: "",
 });
@@ -179,13 +180,14 @@ function NewLoadPage() {
       num(form.dispatcher_commission) +
       num(form.lumper_fee) +
       num(form.other_expenses);
+    const effectiveRates = form.factoring_enabled ? rates : { ...rates, standardFactoringRate: 0 };
     return computeFinancials({
       grossRevenue: totalGross,
       carrierPay: num(form.carrier_pay),
       otherExpenses,
       quickPay: form.quick_pay,
       miles: num(form.total_miles),
-    }, rates);
+    }, effectiveRates);
   }, [form, rates]);
 
   const userCommission = (Number(form.dispatcher_commission) || 0) * (userCommissionPct / 100);
@@ -243,6 +245,7 @@ function NewLoadPage() {
         other_expenses: Number(form.other_expenses) || 0,
         quick_pay: form.quick_pay,
         quick_pay_fee: Number(form.quick_pay_fee) || 0,
+        factoring_enabled: form.factoring_enabled,
         payment_status: form.payment_status,
         invoice_status: form.invoice_status,
       };
@@ -515,6 +518,12 @@ function NewLoadPage() {
                   <F label="Detention ($)"><Input type="number" value={form.detention} onChange={(e) => set("detention", e.target.value)} /></F>
                   <F label="Layover ($)"><Input type="number" value={form.layover} onChange={(e) => set("layover", e.target.value)} /></F>
                   <F label="Other Expenses ($)"><Input type="number" value={form.other_expenses} onChange={(e) => set("other_expenses", e.target.value)} /></F>
+                  <F label={`Factoring (${(rates.standardFactoringRate * 100).toFixed(2)}%)`}>
+                    <div className="flex items-center h-9 gap-2">
+                      <Switch checked={form.factoring_enabled} onCheckedChange={(v) => set("factoring_enabled", v)} />
+                      <span className="text-xs text-muted-foreground">{form.factoring_enabled ? "On — fee applied" : "Off — no factoring fee"}</span>
+                    </div>
+                  </F>
                   <F label="Quick Pay">
                     <div className="flex items-center h-9"><Switch checked={form.quick_pay} onCheckedChange={(v) => set("quick_pay", v)} /></div>
                   </F>
@@ -547,7 +556,9 @@ function NewLoadPage() {
                       <Calc label="Gross Revenue" value={fmtUSD(fin.grossRevenue)} />
                       <Calc label="Carrier Pay" value={fmtUSD(fin.carrierPay)} />
                       <Calc label="Gross Margin" value={fmtUSD(fin.grossMargin)} />
-                      <Calc label={`Standard Factoring (${(rates.standardFactoringRate * 100).toFixed(2)}%)`} value={`− ${fmtUSD(fin.standardFactoringFee)}`} tone="bad" />
+                      {form.factoring_enabled
+                        ? <Calc label={`Standard Factoring (${(rates.standardFactoringRate * 100).toFixed(2)}%)`} value={`− ${fmtUSD(fin.standardFactoringFee)}`} tone="bad" />
+                        : <Calc label="Standard Factoring" value="Off" />}
                       {fin.quickPayApplied && (
                         <>
                           <Calc label={`Quick Pay (${(rates.quickPayRate * 100).toFixed(2)}%)`} value={`− ${fmtUSD(fin.quickPayDeduction)}`} tone="bad" />
