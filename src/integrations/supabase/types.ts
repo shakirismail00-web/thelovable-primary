@@ -610,6 +610,57 @@ export type Database = {
         }
         Relationships: []
       }
+      company_email_settings: {
+        Row: {
+          credential_secret_name: string | null
+          from_email: string | null
+          from_name: string | null
+          id: boolean
+          provider: string
+          reply_to: string | null
+          sender_domain: string | null
+          signature_html: string | null
+          smtp_host: string | null
+          smtp_port: number | null
+          smtp_secure: boolean
+          smtp_username: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          credential_secret_name?: string | null
+          from_email?: string | null
+          from_name?: string | null
+          id?: boolean
+          provider?: string
+          reply_to?: string | null
+          sender_domain?: string | null
+          signature_html?: string | null
+          smtp_host?: string | null
+          smtp_port?: number | null
+          smtp_secure?: boolean
+          smtp_username?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          credential_secret_name?: string | null
+          from_email?: string | null
+          from_name?: string | null
+          id?: boolean
+          provider?: string
+          reply_to?: string | null
+          sender_domain?: string | null
+          signature_html?: string | null
+          smtp_host?: string | null
+          smtp_port?: number | null
+          smtp_secure?: boolean
+          smtp_username?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       customer_invoices: {
         Row: {
           amount: number
@@ -745,6 +796,42 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      email_domain_records: {
+        Row: {
+          created_at: string
+          domain: string
+          expected_value: string
+          host: string
+          id: string
+          last_checked_at: string | null
+          notes: string | null
+          record_type: string
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          domain: string
+          expected_value: string
+          host: string
+          id?: string
+          last_checked_at?: string | null
+          notes?: string | null
+          record_type: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          domain?: string
+          expected_value?: string
+          host?: string
+          id?: string
+          last_checked_at?: string | null
+          notes?: string | null
+          record_type?: string
+          status?: string
+        }
+        Relationships: []
       }
       factoring_companies: {
         Row: {
