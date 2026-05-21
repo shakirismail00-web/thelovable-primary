@@ -246,18 +246,18 @@ export const template = {
 } satisfies TemplateEntry;
 
 /* ===== Styles ===== */
-const GREEN = "#0a7d3a";
-const GREEN_DARK = "#075c2b";
-const GREEN_SOFT = "#e8f6ee";
-const GREEN_BORDER = "#bfe5cd";
+const GREEN = "#f5a623";
+const GREEN_DARK = "#b8770f";
+const GREEN_SOFT = "#fdf3e0";
+const GREEN_BORDER = "#f1d9a8";
 const INK = "#0d0d0d";
 const TEXT = "#3b3b3f";
 const MUTED = "#6b6b70";
 const LINE = "#ececef";
-const BG = "#f4f6f5";
+const BG = "#f5f5f4";
 
 const main = { backgroundColor: BG, fontFamily: "-apple-system, 'Segoe UI', Roboto, Arial, sans-serif", padding: "24px 0" };
-const outer = { maxWidth: "620px", margin: "0 auto", padding: "0 16px" };
+const outer = { maxWidth: "880px", width: "100%", margin: "0 auto", padding: "0 16px" };
 
 const brandHeader = {
   backgroundColor: "#ffffff",
@@ -321,7 +321,7 @@ const alertIcon = {
   lineHeight: "28px",
 };
 const alertTitle = { fontSize: 13, fontWeight: 700, color: GREEN_DARK, margin: "0 0 4px", textTransform: "uppercase" as const, letterSpacing: "0.06em" };
-const alertText = { fontSize: 13, color: "#1f3a2a", margin: "2px 0", lineHeight: "1.5" };
+const alertText = { fontSize: 13, color: "#3a2a14", margin: "2px 0", lineHeight: "1.5" };
 
 const routeBox = {
   backgroundColor: "#fafbfa",
@@ -376,7 +376,7 @@ const signBtn = {
   fontWeight: 700,
   fontSize: 15,
   letterSpacing: "0.01em",
-  boxShadow: "0 6px 18px rgba(10,125,58,0.28)",
+  boxShadow: "0 6px 18px rgba(245,166,35,0.32)",
   display: "inline-block",
 };
 const secondaryLink = { color: GREEN_DARK, fontSize: 13, fontWeight: 600, textDecoration: "none" };
