@@ -96,6 +96,7 @@ function ShipperDetailPage() {
         actions={
           <div className="flex items-center gap-2">
             <Button variant="ghost" size="sm" asChild><Link to="/shippers"><ArrowLeft className="h-4 w-4 mr-1" />Back</Link></Button>
+            <Button variant="outline" size="sm" asChild><Link to="/shipments">View All Shipments</Link></Button>
             {s.contact_phone && <Button variant="outline" size="sm" asChild><a href={`tel:${s.contact_phone}`}><Phone className="h-4 w-4" /></a></Button>}
             {s.contact_email && <Button variant="outline" size="sm" asChild><a href={`mailto:${s.contact_email}`}><Mail className="h-4 w-4" /></a></Button>}
             {isSuperAdmin && (

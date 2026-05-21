@@ -1,7 +1,7 @@
 import { createFileRoute, redirect, Outlet, Link, useRouterState, useNavigate } from "@tanstack/react-router";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
-import { Truck, LayoutDashboard, Package, Users, Building2, FileText, Shield, LogOut, UserCog, Percent, Mail, Wallet } from "lucide-react";
+import { Truck, LayoutDashboard, Package, Users, Building2, FileText, Shield, LogOut, UserCog, Percent, Mail, Wallet, PackageCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated")({
@@ -19,6 +19,7 @@ const navItems = [
   { to: "/loads", label: "Loads", icon: Package },
   { to: "/drivers", label: "Drivers", icon: Users },
   { to: "/carriers", label: "Carriers", icon: Truck },
+  { to: "/shipments", label: "Shipments", icon: PackageCheck },
   { to: "/shippers", label: "Shippers", icon: Building2 },
   { to: "/invoices", label: "Invoices", icon: FileText },
   { to: "/expenses", label: "Company Expenses", icon: Wallet },

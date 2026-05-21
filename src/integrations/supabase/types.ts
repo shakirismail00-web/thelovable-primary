@@ -1863,6 +1863,84 @@ export type Database = {
         }
         Relationships: []
       }
+      shipment_activity_logs: {
+        Row: {
+          action: string
+          actor_user_id: string | null
+          created_at: string
+          details: Json | null
+          id: string
+          shipment_id: string
+        }
+        Insert: {
+          action: string
+          actor_user_id?: string | null
+          created_at?: string
+          details?: Json | null
+          id?: string
+          shipment_id: string
+        }
+        Update: {
+          action?: string
+          actor_user_id?: string | null
+          created_at?: string
+          details?: Json | null
+          id?: string
+          shipment_id?: string
+        }
+        Relationships: []
+      }
+      shipments: {
+        Row: {
+          assigned_dispatcher_id: string | null
+          carrier_id: string | null
+          created_at: string
+          customer_reference: string | null
+          deleted_at: string | null
+          driver_id: string | null
+          id: string
+          internal_notes: string | null
+          last_status_update: string
+          load_id: string
+          shipment_number: string
+          shipper_id: string | null
+          status: Database["public"]["Enums"]["shipment_status"]
+          updated_at: string
+        }
+        Insert: {
+          assigned_dispatcher_id?: string | null
+          carrier_id?: string | null
+          created_at?: string
+          customer_reference?: string | null
+          deleted_at?: string | null
+          driver_id?: string | null
+          id?: string
+          internal_notes?: string | null
+          last_status_update?: string
+          load_id: string
+          shipment_number: string
+          shipper_id?: string | null
+          status?: Database["public"]["Enums"]["shipment_status"]
+          updated_at?: string
+        }
+        Update: {
+          assigned_dispatcher_id?: string | null
+          carrier_id?: string | null
+          created_at?: string
+          customer_reference?: string | null
+          deleted_at?: string | null
+          driver_id?: string | null
+          id?: string
+          internal_notes?: string | null
+          last_status_update?: string
+          load_id?: string
+          shipment_number?: string
+          shipper_id?: string | null
+          status?: Database["public"]["Enums"]["shipment_status"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
       shipper_audit_log: {
         Row: {
           action: string
@@ -2349,6 +2427,10 @@ export type Database = {
         Returns: boolean
       }
       is_super_admin: { Args: { _user_id: string }; Returns: boolean }
+      map_load_to_shipment_status: {
+        Args: { _s: string }
+        Returns: Database["public"]["Enums"]["shipment_status"]
+      }
       move_to_dlq: {
         Args: {
           dlq_name: string
@@ -2410,6 +2492,16 @@ export type Database = {
         | "booked"
         | "tonu"
       partner_status: "approved" | "pending"
+      shipment_status:
+        | "pending"
+        | "booked"
+        | "assigned"
+        | "picked_up"
+        | "in_transit"
+        | "at_delivery"
+        | "delivered"
+        | "cancelled"
+        | "delayed"
       truck_type:
         | "dry_van"
         | "reefer"
@@ -2591,6 +2683,17 @@ export const Constants = {
         "tonu",
       ],
       partner_status: ["approved", "pending"],
+      shipment_status: [
+        "pending",
+        "booked",
+        "assigned",
+        "picked_up",
+        "in_transit",
+        "at_delivery",
+        "delivered",
+        "cancelled",
+        "delayed",
+      ],
       truck_type: [
         "dry_van",
         "reefer",
