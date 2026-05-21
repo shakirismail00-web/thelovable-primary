@@ -100,7 +100,7 @@ const initial = (): FormState => ({
   dimensions: "", freight_class: "", special_handling: "",
   gross_revenue: "", carrier_pay: "", dispatcher_commission: "",
   factoring_fee: "", lumper_fee: "", detention: "", layover: "", other_expenses: "",
-  quick_pay: false, quick_pay_fee: "",
+  quick_pay: false, quick_pay_fee: "", factoring_enabled: true,
   payment_status: "unpaid", invoice_status: "not_invoiced",
   booked_by_user_id: "",
 });
