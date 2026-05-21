@@ -29,7 +29,7 @@ export const Route = createFileRoute("/_authenticated/loads_/$loadNumber")({
 });
 
 const STATUSES = ["pending", "booked", "in_transit", "delivered", "tonu", "cancelled", "paid"] as const;
-const STATUS_STAGES = ["booked", "dispatched", "pickup", "in_transit", "delivered"] as const;
+const STATUS_STAGES = ["booked", "ratecon_accepted", "dispatched", "pickup", "in_transit", "delivered"] as const;
 const DOC_TYPES = [
   { key: "rate_confirmation", label: "Rate Confirmation" },
   { key: "bol", label: "BOL" },
