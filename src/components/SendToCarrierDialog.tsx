@@ -80,6 +80,20 @@ export function SendToCarrierDialog({ open, onOpenChange, load, dispatcherName, 
         .createSignedUrl(path, 60 * 60 * 24 * 7);
       if (signErr || !signed) throw signErr || new Error("Could not create signed URL");
 
+      // 3b. Create signature token for e-sign
+      const sigToken = crypto.randomUUID().replace(/-/g, "") + crypto.randomUUID().replace(/-/g, "");
+      const { error: sigErr } = await supabase.from("ratecon_signatures").insert({
+        load_id: load.id,
+        assigned_dispatcher_id: load.assigned_dispatcher_id,
+        token: sigToken,
+        recipient_email: to,
+        carrier_id: load.carrier_id ?? null,
+        original_pdf_path: path,
+        created_by: userId,
+      });
+      if (sigErr) throw sigErr;
+      const signUrl = `${window.location.origin}/ratecon/sign?token=${sigToken}`;
+
       // 4. Log pending activity
       await supabase.from("load_activity_log").insert({
         load_id: load.id,
@@ -108,6 +122,7 @@ export function SendToCarrierDialog({ open, onOpenChange, load, dispatcherName, 
           dispatcherName,
           message,
           downloadUrl: signed.signedUrl,
+          signUrl,
         },
       });
 
