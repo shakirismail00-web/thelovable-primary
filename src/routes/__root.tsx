@@ -11,6 +11,7 @@ import { useEffect } from "react";
 
 import appCss from "../styles.css?url";
 import { AuthProvider } from "@/hooks/use-auth";
+import { AppSettingsProvider } from "@/hooks/use-app-settings";
 import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -102,11 +103,13 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <AuthInvalidator />
-        <Outlet />
-        <Toaster position="top-right" richColors />
-      </AuthProvider>
+      <AppSettingsProvider>
+        <AuthProvider>
+          <AuthInvalidator />
+          <Outlet />
+          <Toaster position="top-right" richColors />
+        </AuthProvider>
+      </AppSettingsProvider>
     </QueryClientProvider>
   );
 }

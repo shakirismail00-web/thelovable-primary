@@ -101,11 +101,95 @@
   --sidebar-border: oklch(1 0 0 / 0.06);
   --sidebar-ring: oklch(0.78 0.16 75);
 
-  /* Cinematic ambient tokens */
+  /* Cinematic ambient tokens — overridden per theme */
   --amber: #f5a623;
   --amber-soft: rgba(245, 166, 35, 0.15);
   --amber-glow: rgba(245, 166, 35, 0.35);
   --orange-deep: #ff8c42;
+  --theme-glow-1: rgba(245, 166, 35, 0.10);
+  --theme-glow-2: rgba(255, 140, 66, 0.07);
+  --theme-glow-3: rgba(245, 166, 35, 0.04);
+}
+
+/* ============ THEME PRESETS ============ */
+/* Each theme overrides --primary + sidebar accents + chart-1 + ambient glow tokens.
+   Applied via class on <html>: theme-amber (default), theme-blue, theme-emerald,
+   theme-crimson, theme-violet, theme-cyan. */
+
+html.theme-blue {
+  --primary: oklch(0.66 0.21 256);
+  --ring: oklch(0.66 0.21 256);
+  --sidebar-primary: oklch(0.66 0.21 256);
+  --sidebar-accent: oklch(0.66 0.21 256);
+  --sidebar-ring: oklch(0.66 0.21 256);
+  --chart-1: oklch(0.66 0.21 256);
+  --accent: oklch(0.34 0.12 256);
+  --amber: #3B82F6;
+  --amber-soft: rgba(59, 130, 246, 0.15);
+  --amber-glow: rgba(59, 130, 246, 0.35);
+  --theme-glow-1: rgba(59, 130, 246, 0.10);
+  --theme-glow-2: rgba(99, 102, 241, 0.07);
+  --theme-glow-3: rgba(59, 130, 246, 0.04);
+}
+html.theme-emerald {
+  --primary: oklch(0.72 0.17 162);
+  --ring: oklch(0.72 0.17 162);
+  --sidebar-primary: oklch(0.72 0.17 162);
+  --sidebar-accent: oklch(0.72 0.17 162);
+  --sidebar-ring: oklch(0.72 0.17 162);
+  --chart-1: oklch(0.72 0.17 162);
+  --accent: oklch(0.32 0.1 162);
+  --amber: #10B981;
+  --amber-soft: rgba(16, 185, 129, 0.15);
+  --amber-glow: rgba(16, 185, 129, 0.35);
+  --theme-glow-1: rgba(16, 185, 129, 0.10);
+  --theme-glow-2: rgba(5, 150, 105, 0.07);
+  --theme-glow-3: rgba(16, 185, 129, 0.04);
+}
+html.theme-crimson {
+  --primary: oklch(0.67 0.22 25);
+  --ring: oklch(0.67 0.22 25);
+  --sidebar-primary: oklch(0.67 0.22 25);
+  --sidebar-accent: oklch(0.67 0.22 25);
+  --sidebar-ring: oklch(0.67 0.22 25);
+  --chart-1: oklch(0.67 0.22 25);
+  --accent: oklch(0.33 0.12 25);
+  --amber: #EF4444;
+  --amber-soft: rgba(239, 68, 68, 0.15);
+  --amber-glow: rgba(239, 68, 68, 0.35);
+  --theme-glow-1: rgba(239, 68, 68, 0.10);
+  --theme-glow-2: rgba(220, 38, 38, 0.07);
+  --theme-glow-3: rgba(239, 68, 68, 0.04);
+}
+html.theme-violet {
+  --primary: oklch(0.66 0.21 295);
+  --ring: oklch(0.66 0.21 295);
+  --sidebar-primary: oklch(0.66 0.21 295);
+  --sidebar-accent: oklch(0.66 0.21 295);
+  --sidebar-ring: oklch(0.66 0.21 295);
+  --chart-1: oklch(0.66 0.21 295);
+  --accent: oklch(0.34 0.13 295);
+  --amber: #8B5CF6;
+  --amber-soft: rgba(139, 92, 246, 0.15);
+  --amber-glow: rgba(139, 92, 246, 0.35);
+  --theme-glow-1: rgba(139, 92, 246, 0.10);
+  --theme-glow-2: rgba(124, 58, 237, 0.07);
+  --theme-glow-3: rgba(139, 92, 246, 0.04);
+}
+html.theme-cyan {
+  --primary: oklch(0.74 0.13 200);
+  --ring: oklch(0.74 0.13 200);
+  --sidebar-primary: oklch(0.74 0.13 200);
+  --sidebar-accent: oklch(0.74 0.13 200);
+  --sidebar-ring: oklch(0.74 0.13 200);
+  --chart-1: oklch(0.74 0.13 200);
+  --accent: oklch(0.34 0.08 200);
+  --amber: #06B6D4;
+  --amber-soft: rgba(6, 182, 212, 0.15);
+  --amber-glow: rgba(6, 182, 212, 0.35);
+  --theme-glow-1: rgba(6, 182, 212, 0.10);
+  --theme-glow-2: rgba(14, 165, 233, 0.07);
+  --theme-glow-3: rgba(6, 182, 212, 0.04);
 }
 
 @layer base {
@@ -122,10 +206,10 @@
     position: relative;
     background-color: #050505;
     background-image:
-      /* Ambient amber glows */
-      radial-gradient(900px 600px at 12% -10%, rgba(245, 166, 35, 0.10), transparent 60%),
-      radial-gradient(800px 500px at 110% 110%, rgba(255, 140, 66, 0.07), transparent 65%),
-      radial-gradient(500px 400px at 50% 40%, rgba(245, 166, 35, 0.04), transparent 70%),
+      /* Ambient theme glows */
+      radial-gradient(900px 600px at 12% -10%, var(--theme-glow-1), transparent 60%),
+      radial-gradient(800px 500px at 110% 110%, var(--theme-glow-2), transparent 65%),
+      radial-gradient(500px 400px at 50% 40%, var(--theme-glow-3), transparent 70%),
       /* Topographic grid */
       linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
       linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
