@@ -22,6 +22,7 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { generateRateCon, generateBOL, generateInvoice, generateInvoiceNumber } from "@/lib/pdf-docs";
+import { SendToCarrierDialog } from "@/components/SendToCarrierDialog";
 
 export const Route = createFileRoute("/_authenticated/loads_/$loadNumber")({
   component: LoadDetailPage,
@@ -217,6 +218,7 @@ function LoadDetailPage() {
   const fileRef = useRef<HTMLInputElement>(null);
   const [dragOver, setDragOver] = useState(false);
   const [docType, setDocType] = useState<string>("rate_confirmation");
+  const [sendDialogOpen, setSendDialogOpen] = useState(false);
 
   const uploadDoc = useMutation({
     mutationFn: async (file: File) => {
@@ -398,7 +400,7 @@ function LoadDetailPage() {
           <Button variant="outline" size="sm" onClick={() => generateDoc.mutate("invoice")} disabled={generateDoc.isPending}>
             <Receipt className="h-4 w-4 mr-1" />Preview Invoice
           </Button>
-          <Button variant="outline" size="sm" onClick={() => toast.info("Send to carrier coming soon")}>
+          <Button variant="outline" size="sm" onClick={() => setSendDialogOpen(true)} disabled={!load.carrier_id}>
             <Send className="h-4 w-4 mr-1" />Send to Carrier
           </Button>
           <Button variant="outline" size="sm" onClick={() => navigate({ to: "/loads/new" })}>
@@ -716,6 +718,20 @@ function LoadDetailPage() {
           </CardContent>
         </Card>
       </div>
+
+      {user && (
+        <SendToCarrierDialog
+          open={sendDialogOpen}
+          onOpenChange={setSendDialogOpen}
+          load={load}
+          dispatcherName={dispatcherName}
+          userId={user.id}
+          onSent={() => {
+            qc.invalidateQueries({ queryKey: ["load-docs", loadId] });
+            qc.invalidateQueries({ queryKey: ["load-activity", loadId] });
+          }}
+        />
+      )}
     </div>
   );
 }
