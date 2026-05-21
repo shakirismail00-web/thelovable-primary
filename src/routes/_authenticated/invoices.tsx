@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { PageHeader, PageBody } from "@/components/PageHeader";
@@ -21,14 +21,13 @@ import {
   markFullyPaid,
   addReminder,
   updateCarrierPayment,
-  createCustomerInvoiceFromLoad,
-  createCarrierPaymentFromLoad,
+  regenerateAllLoadAccounting,
 } from "@/lib/invoices";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import {
-  AlertTriangle, TrendingUp, TrendingDown, DollarSign, Clock, FileText,
-  BellRing, Mail, CheckCircle2, BarChart3, Download, Plus,
+  AlertTriangle, TrendingUp, TrendingDown, DollarSign, Clock,
+  BellRing, Mail, CheckCircle2, BarChart3, Download, RefreshCw,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/invoices")({ component: InvoicesPage });
@@ -81,7 +80,7 @@ function InvoicesPage() {
             <Link to="/invoices/reports">
               <Button variant="outline" size="sm"><BarChart3 className="h-4 w-4 mr-2" />Reports</Button>
             </Link>
-            {isSuperAdmin && <NewInvoiceButton onCreated={invalidateAll} />}
+            {isSuperAdmin && <RegenerateAccountingButton onSynced={invalidateAll} />}
           </>
         }
       />
