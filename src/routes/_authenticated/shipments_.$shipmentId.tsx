@@ -64,10 +64,10 @@ function ShipmentDetailPage() {
   if (!shipQ.data) return <PageBody><div className="text-muted-foreground">Shipment not found.</div></PageBody>;
 
   const s = shipQ.data;
-  const l = (s as { loads?: Record<string, unknown> }).loads as Record<string, unknown> | undefined;
-  const shipper = (s as { shippers?: { id?: string; name?: string } }).shippers;
-  const carrier = (s as { carriers?: { name?: string } }).carriers;
-  const driver = (s as { drivers?: { name?: string } }).drivers;
+  const l = (s as unknown as { loads?: Record<string, unknown> }).loads as Record<string, unknown> | undefined;
+  const shipper = (s as unknown as { shippers?: { id?: string; name?: string } }).shippers;
+  const carrier = (s as unknown as { carriers?: { name?: string } }).carriers;
+  const driver = (s as unknown as { drivers?: { name?: string } }).drivers;
   const tIdx = timelineIndex(s.status as string, !!s.carrier_id, !!s.driver_id);
 
   const grossRev = Number(l?.gross_revenue || 0);
