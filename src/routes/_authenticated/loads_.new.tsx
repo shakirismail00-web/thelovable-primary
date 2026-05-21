@@ -245,6 +245,7 @@ function NewLoadPage() {
         other_expenses: Number(form.other_expenses) || 0,
         quick_pay: form.quick_pay,
         quick_pay_fee: Number(form.quick_pay_fee) || 0,
+        factoring_enabled: form.factoring_enabled,
         payment_status: form.payment_status,
         invoice_status: form.invoice_status,
       };
