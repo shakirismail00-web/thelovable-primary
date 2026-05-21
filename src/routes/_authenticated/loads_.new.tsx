@@ -556,7 +556,9 @@ function NewLoadPage() {
                       <Calc label="Gross Revenue" value={fmtUSD(fin.grossRevenue)} />
                       <Calc label="Carrier Pay" value={fmtUSD(fin.carrierPay)} />
                       <Calc label="Gross Margin" value={fmtUSD(fin.grossMargin)} />
-                      <Calc label={`Standard Factoring (${(rates.standardFactoringRate * 100).toFixed(2)}%)`} value={`− ${fmtUSD(fin.standardFactoringFee)}`} tone="bad" />
+                      {form.factoring_enabled
+                        ? <Calc label={`Standard Factoring (${(rates.standardFactoringRate * 100).toFixed(2)}%)`} value={`− ${fmtUSD(fin.standardFactoringFee)}`} tone="bad" />
+                        : <Calc label="Standard Factoring" value="Off" />}
                       {fin.quickPayApplied && (
                         <>
                           <Calc label={`Quick Pay (${(rates.quickPayRate * 100).toFixed(2)}%)`} value={`− ${fmtUSD(fin.quickPayDeduction)}`} tone="bad" />
