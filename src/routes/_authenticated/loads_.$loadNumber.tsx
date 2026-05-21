@@ -98,6 +98,11 @@ function LoadDetailPage() {
     queryFn: async () => (await supabase.from("load_notes").select("*").eq("load_id", loadId!).order("created_at", { ascending: false })).data ?? [],
     enabled: !!loadId,
   });
+  const rateconSigQ = useQuery({
+    queryKey: ["load-ratecon-sig", loadId],
+    queryFn: async () => (await supabase.from("ratecon_signatures").select("signed_at").eq("load_id", loadId!).not("signed_at", "is", null).order("signed_at", { ascending: false }).limit(1)).data ?? [],
+    enabled: !!loadId,
+  });
   const historyQ = useQuery({
     queryKey: ["load-status-history", loadId],
     queryFn: async () => (await supabase.from("load_status_history").select("*").eq("load_id", loadId!).order("created_at", { ascending: false })).data ?? [],
