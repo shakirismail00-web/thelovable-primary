@@ -70,8 +70,20 @@ const RateConfirmationEmail = ({
           <Row label="Agreed Rate" value={rate} highlight />
         </Section>
 
+        {signUrl ? (
+          <Section style={{ textAlign: "center", margin: "28px 0 12px" }}>
+            <Button style={signBtn} href={signUrl}>
+              Sign &amp; Accept Rate Confirmation
+            </Button>
+            <Text style={small}>
+              Type your name to electronically sign. Your IP address and timestamp
+              will be recorded for legal binding under the ESIGN Act.
+            </Text>
+          </Section>
+        ) : null}
+
         {downloadUrl ? (
-          <Section style={{ textAlign: "center", margin: "28px 0" }}>
+          <Section style={{ textAlign: "center", margin: "8px 0 28px" }}>
             <Button style={btn} href={downloadUrl}>
               Download Rate Confirmation PDF
             </Button>
