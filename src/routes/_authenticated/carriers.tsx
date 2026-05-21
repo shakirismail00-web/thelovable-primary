@@ -36,10 +36,13 @@ function CarriersPage() {
   const [filter, setFilter] = useState<Filter>("all");
   const [sort, setSort] = useState<Sort>("name");
   const [page, setPage] = useState(1);
-  const [form, setForm] = useState({
-    name: "", mc_number: "", dot_number: "", contact_name: "",
-    contact_email: "", contact_phone: "", dispatch_email: "",
-  });
+  const emptyForm = {
+    name: "", legal_name: "", dba_name: "", mc_number: "", dot_number: "", ein_number: "",
+    website: "", years_in_business: "",
+    contact_name: "", contact_email: "", contact_phone: "", dispatch_email: "", carrier_phone: "",
+    safety_rating: "none", factoring_enabled: false, fraud_risk: "low", notes: "", internal_notes: "",
+  };
+  const [form, setForm] = useState(emptyForm);
 
   const carriersQ = useQuery({
     queryKey: ["carriers"],
