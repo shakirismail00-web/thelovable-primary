@@ -25,6 +25,7 @@ import { Route as AuthenticatedLoadsLoadNumberRouteImport } from './routes/_auth
 import { Route as AuthenticatedCarriersCarrierIdRouteImport } from './routes/_authenticated/carriers_.$carrierId'
 import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin/users'
 import { Route as AuthenticatedAdminFinanceRouteImport } from './routes/_authenticated/admin/finance'
+import { Route as AuthenticatedAdminEmailSettingsRouteImport } from './routes/_authenticated/admin/email-settings'
 import { Route as AuthenticatedInvoicesCustomerInvoiceIdRouteImport } from './routes/_authenticated/invoices_.customer.$invoiceId'
 import { Route as AuthenticatedInvoicesCarrierPaymentIdRouteImport } from './routes/_authenticated/invoices_.carrier.$paymentId'
 
@@ -111,6 +112,12 @@ const AuthenticatedAdminFinanceRoute =
     path: '/admin/finance',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedAdminEmailSettingsRoute =
+  AuthenticatedAdminEmailSettingsRouteImport.update({
+    id: '/admin/email-settings',
+    path: '/admin/email-settings',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedInvoicesCustomerInvoiceIdRoute =
   AuthenticatedInvoicesCustomerInvoiceIdRouteImport.update({
     id: '/invoices_/customer/$invoiceId',
@@ -134,6 +141,7 @@ export interface FileRoutesByFullPath {
   '/invoices': typeof AuthenticatedInvoicesRoute
   '/loads': typeof AuthenticatedLoadsRoute
   '/shippers': typeof AuthenticatedShippersRoute
+  '/admin/email-settings': typeof AuthenticatedAdminEmailSettingsRoute
   '/admin/finance': typeof AuthenticatedAdminFinanceRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/carriers/$carrierId': typeof AuthenticatedCarriersCarrierIdRoute
@@ -153,6 +161,7 @@ export interface FileRoutesByTo {
   '/invoices': typeof AuthenticatedInvoicesRoute
   '/loads': typeof AuthenticatedLoadsRoute
   '/shippers': typeof AuthenticatedShippersRoute
+  '/admin/email-settings': typeof AuthenticatedAdminEmailSettingsRoute
   '/admin/finance': typeof AuthenticatedAdminFinanceRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/carriers/$carrierId': typeof AuthenticatedCarriersCarrierIdRoute
@@ -174,6 +183,7 @@ export interface FileRoutesById {
   '/_authenticated/invoices': typeof AuthenticatedInvoicesRoute
   '/_authenticated/loads': typeof AuthenticatedLoadsRoute
   '/_authenticated/shippers': typeof AuthenticatedShippersRoute
+  '/_authenticated/admin/email-settings': typeof AuthenticatedAdminEmailSettingsRoute
   '/_authenticated/admin/finance': typeof AuthenticatedAdminFinanceRoute
   '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
   '/_authenticated/carriers_/$carrierId': typeof AuthenticatedCarriersCarrierIdRoute
@@ -195,6 +205,7 @@ export interface FileRouteTypes {
     | '/invoices'
     | '/loads'
     | '/shippers'
+    | '/admin/email-settings'
     | '/admin/finance'
     | '/admin/users'
     | '/carriers/$carrierId'
@@ -214,6 +225,7 @@ export interface FileRouteTypes {
     | '/invoices'
     | '/loads'
     | '/shippers'
+    | '/admin/email-settings'
     | '/admin/finance'
     | '/admin/users'
     | '/carriers/$carrierId'
@@ -234,6 +246,7 @@ export interface FileRouteTypes {
     | '/_authenticated/invoices'
     | '/_authenticated/loads'
     | '/_authenticated/shippers'
+    | '/_authenticated/admin/email-settings'
     | '/_authenticated/admin/finance'
     | '/_authenticated/admin/users'
     | '/_authenticated/carriers_/$carrierId'
@@ -365,6 +378,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminFinanceRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/admin/email-settings': {
+      id: '/_authenticated/admin/email-settings'
+      path: '/admin/email-settings'
+      fullPath: '/admin/email-settings'
+      preLoaderRoute: typeof AuthenticatedAdminEmailSettingsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/invoices_/customer/$invoiceId': {
       id: '/_authenticated/invoices_/customer/$invoiceId'
       path: '/invoices/customer/$invoiceId'
@@ -389,6 +409,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedInvoicesRoute: typeof AuthenticatedInvoicesRoute
   AuthenticatedLoadsRoute: typeof AuthenticatedLoadsRoute
   AuthenticatedShippersRoute: typeof AuthenticatedShippersRoute
+  AuthenticatedAdminEmailSettingsRoute: typeof AuthenticatedAdminEmailSettingsRoute
   AuthenticatedAdminFinanceRoute: typeof AuthenticatedAdminFinanceRoute
   AuthenticatedAdminUsersRoute: typeof AuthenticatedAdminUsersRoute
   AuthenticatedCarriersCarrierIdRoute: typeof AuthenticatedCarriersCarrierIdRoute
@@ -406,6 +427,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedInvoicesRoute: AuthenticatedInvoicesRoute,
   AuthenticatedLoadsRoute: AuthenticatedLoadsRoute,
   AuthenticatedShippersRoute: AuthenticatedShippersRoute,
+  AuthenticatedAdminEmailSettingsRoute: AuthenticatedAdminEmailSettingsRoute,
   AuthenticatedAdminFinanceRoute: AuthenticatedAdminFinanceRoute,
   AuthenticatedAdminUsersRoute: AuthenticatedAdminUsersRoute,
   AuthenticatedCarriersCarrierIdRoute: AuthenticatedCarriersCarrierIdRoute,
@@ -431,3 +453,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
