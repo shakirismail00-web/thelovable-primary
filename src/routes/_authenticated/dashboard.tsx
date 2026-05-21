@@ -233,6 +233,61 @@ function Dashboard() {
           </Card>
         </div>
 
+        {/* Revenue contribution by user (super admin) */}
+        {isSuperAdmin && (
+          <Card className="p-4 bg-card">
+            <div className="text-sm font-medium mb-1">Revenue Contribution by User</div>
+            <div className="text-xs text-muted-foreground mb-3">Share of gross revenue per dispatcher / super admin</div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+              <div className="h-72">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={leaderboard.map((r) => ({ name: r.name, value: r.revenue }))}
+                      dataKey="value"
+                      nameKey="name"
+                      innerRadius={60}
+                      outerRadius={100}
+                      paddingAngle={2}
+                    >
+                      {leaderboard.map((_, i) => <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />)}
+                    </Pie>
+                    <Tooltip
+                      contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", borderRadius: 8 }}
+                      formatter={(v: number) => fmtUSD(v)}
+                    />
+                    <Legend />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="space-y-2">
+                {leaderboard.length === 0 && (
+                  <div className="text-sm text-muted-foreground">No revenue in this period.</div>
+                )}
+                {leaderboard.map((r, i) => {
+                  const total = leaderboard.reduce((a, b) => a + b.revenue, 0);
+                  const pct = total > 0 ? (r.revenue / total) * 100 : 0;
+                  return (
+                    <div key={r.id} className="flex items-center gap-3">
+                      <span className="h-3 w-3 rounded-sm shrink-0" style={{ background: PIE_COLORS[i % PIE_COLORS.length] }} />
+                      <div className="flex-1 min-w-0">
+                        <div className="flex justify-between text-sm">
+                          <span className="truncate">{r.name}</span>
+                          <span className="font-medium">{fmtUSD(r.revenue)}</span>
+                        </div>
+                        <div className="h-1.5 bg-muted rounded-full overflow-hidden mt-1">
+                          <div className="h-full bg-primary" style={{ width: `${pct}%` }} />
+                        </div>
+                        <div className="text-xs text-muted-foreground mt-0.5">{pct.toFixed(1)}% • {r.loads} loads</div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </Card>
+        )}
+
         {/* Leaderboard (super admin) */}
         {isSuperAdmin && (
           <Card className="p-4 bg-card">
