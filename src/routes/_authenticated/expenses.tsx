@@ -579,7 +579,7 @@ function ExpenseDialog({
   const [dragOver, setDragOver] = useState(false);
 
   // Reset when opened
-  useMemo(() => {
+  useEffect(() => {
     if (open) {
       if (editing) {
         setForm({
@@ -604,6 +604,7 @@ function ExpenseDialog({
       }
       setFile(null);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, editing]);
 
   const nextDueFrom = (date: string, freq: Expense["frequency"]) => {
