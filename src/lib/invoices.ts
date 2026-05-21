@@ -308,7 +308,7 @@ export async function recordPayment(args: {
   const patch: Record<string, unknown> = { paid_amount: newPaid };
   if (args.kind === "carrier" && args.method) patch.payment_method = args.method;
   if (args.kind === "carrier" && args.reference) patch.payment_reference = args.reference;
-  const { error: upErr } = await supabase.from(table).update(patch).eq("id", args.invoiceId);
+  const { error: upErr } = await supabase.from(table).update(patch as never).eq("id", args.invoiceId);
   if (upErr) throw upErr;
 }
 
