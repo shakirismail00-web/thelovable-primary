@@ -36,10 +36,13 @@ function CarriersPage() {
   const [filter, setFilter] = useState<Filter>("all");
   const [sort, setSort] = useState<Sort>("name");
   const [page, setPage] = useState(1);
-  const [form, setForm] = useState({
-    name: "", mc_number: "", dot_number: "", contact_name: "",
-    contact_email: "", contact_phone: "", dispatch_email: "",
-  });
+  const emptyForm = {
+    name: "", legal_name: "", dba_name: "", mc_number: "", dot_number: "", ein_number: "",
+    website: "", years_in_business: "",
+    contact_name: "", contact_email: "", contact_phone: "", dispatch_email: "", carrier_phone: "",
+    safety_rating: "none", factoring_enabled: false, fraud_risk: "low", notes: "", internal_notes: "",
+  };
+  const [form, setForm] = useState(emptyForm);
 
   const carriersQ = useQuery({
     queryKey: ["carriers"],
@@ -58,14 +61,20 @@ function CarriersPage() {
 
   const create = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from("carriers").insert({ ...form, status: "approved" });
+      const { years_in_business, ...rest } = form;
+      const payload = {
+        ...rest,
+        years_in_business: years_in_business ? Number(years_in_business) : null,
+        status: "approved" as const,
+      };
+      const { error } = await supabase.from("carriers").insert(payload);
       if (error) throw error;
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["carriers"] });
       toast.success("Carrier added");
       setOpen(false);
-      setForm({ name: "", mc_number: "", dot_number: "", contact_name: "", contact_email: "", contact_phone: "", dispatch_email: "" });
+      setForm(emptyForm);
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -149,19 +158,84 @@ function CarriersPage() {
             <DialogTrigger asChild>
               <Button size="sm"><Plus className="h-4 w-4 mr-1" />Add carrier</Button>
             </DialogTrigger>
-            <DialogContent>
+            <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
               <DialogHeader><DialogTitle>Add Carrier</DialogTitle></DialogHeader>
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1.5 col-span-2"><Label>Carrier name *</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
-                <div className="space-y-1.5"><Label>MC #</Label><Input value={form.mc_number} onChange={(e) => setForm({ ...form, mc_number: e.target.value })} /></div>
-                <div className="space-y-1.5"><Label>DOT #</Label><Input value={form.dot_number} onChange={(e) => setForm({ ...form, dot_number: e.target.value })} /></div>
-                <div className="space-y-1.5"><Label>Contact name</Label><Input value={form.contact_name} onChange={(e) => setForm({ ...form, contact_name: e.target.value })} /></div>
-                <div className="space-y-1.5"><Label>Dispatch email</Label><Input value={form.dispatch_email} onChange={(e) => setForm({ ...form, dispatch_email: e.target.value })} /></div>
-                <div className="space-y-1.5"><Label>Contact email</Label><Input value={form.contact_email} onChange={(e) => setForm({ ...form, contact_email: e.target.value })} /></div>
-                <div className="space-y-1.5"><Label>Contact phone</Label><Input value={form.contact_phone} onChange={(e) => setForm({ ...form, contact_phone: e.target.value })} /></div>
+              <div className="space-y-5">
+                <section className="space-y-2">
+                  <h4 className="text-xs uppercase tracking-wide text-muted-foreground">Company</h4>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1.5 col-span-2"><Label>Carrier name *</Label><Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
+                    <div className="space-y-1.5"><Label>Legal name</Label><Input value={form.legal_name} onChange={(e) => setForm({ ...form, legal_name: e.target.value })} /></div>
+                    <div className="space-y-1.5"><Label>DBA name</Label><Input value={form.dba_name} onChange={(e) => setForm({ ...form, dba_name: e.target.value })} /></div>
+                    <div className="space-y-1.5"><Label>MC #</Label><Input value={form.mc_number} onChange={(e) => setForm({ ...form, mc_number: e.target.value })} /></div>
+                    <div className="space-y-1.5"><Label>DOT #</Label><Input value={form.dot_number} onChange={(e) => setForm({ ...form, dot_number: e.target.value })} /></div>
+                    <div className="space-y-1.5"><Label>EIN</Label><Input value={form.ein_number} onChange={(e) => setForm({ ...form, ein_number: e.target.value })} /></div>
+                    <div className="space-y-1.5"><Label>Years in business</Label><Input type="number" value={form.years_in_business} onChange={(e) => setForm({ ...form, years_in_business: e.target.value })} /></div>
+                    <div className="space-y-1.5 col-span-2"><Label>Website</Label><Input placeholder="https://" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} /></div>
+                  </div>
+                </section>
+
+                <section className="space-y-2">
+                  <h4 className="text-xs uppercase tracking-wide text-muted-foreground">Contact</h4>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1.5"><Label>Contact name</Label><Input value={form.contact_name} onChange={(e) => setForm({ ...form, contact_name: e.target.value })} /></div>
+                    <div className="space-y-1.5"><Label>Carrier main phone</Label><Input value={form.carrier_phone} onChange={(e) => setForm({ ...form, carrier_phone: e.target.value })} /></div>
+                    <div className="space-y-1.5"><Label>Contact email</Label><Input value={form.contact_email} onChange={(e) => setForm({ ...form, contact_email: e.target.value })} /></div>
+                    <div className="space-y-1.5"><Label>Contact phone</Label><Input value={form.contact_phone} onChange={(e) => setForm({ ...form, contact_phone: e.target.value })} /></div>
+                    <div className="space-y-1.5 col-span-2"><Label>Dispatch email</Label><Input value={form.dispatch_email} onChange={(e) => setForm({ ...form, dispatch_email: e.target.value })} /></div>
+                  </div>
+                </section>
+
+                <section className="space-y-2">
+                  <h4 className="text-xs uppercase tracking-wide text-muted-foreground">Compliance & risk</h4>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1.5">
+                      <Label>Safety rating</Label>
+                      <Select value={form.safety_rating} onValueChange={(v) => setForm({ ...form, safety_rating: v })}>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="none">None</SelectItem>
+                          <SelectItem value="satisfactory">Satisfactory</SelectItem>
+                          <SelectItem value="conditional">Conditional</SelectItem>
+                          <SelectItem value="unsatisfactory">Unsatisfactory</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label>Fraud risk</Label>
+                      <Select value={form.fraud_risk} onValueChange={(v) => setForm({ ...form, fraud_risk: v })}>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="low">Low</SelectItem>
+                          <SelectItem value="medium">Medium</SelectItem>
+                          <SelectItem value="high">High</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <label className="col-span-2 flex items-center gap-2 text-sm pt-1">
+                      <input type="checkbox" checked={form.factoring_enabled} onChange={(e) => setForm({ ...form, factoring_enabled: e.target.checked })} />
+                      Factoring enabled
+                    </label>
+                  </div>
+                </section>
+
+                <section className="space-y-2">
+                  <h4 className="text-xs uppercase tracking-wide text-muted-foreground">Notes</h4>
+                  <div className="grid grid-cols-1 gap-3">
+                    <div className="space-y-1.5"><Label>Public notes</Label><Input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} /></div>
+                    <div className="space-y-1.5"><Label>Internal notes (admin only)</Label><Input value={form.internal_notes} onChange={(e) => setForm({ ...form, internal_notes: e.target.value })} /></div>
+                  </div>
+                </section>
+
+                <p className="text-xs text-muted-foreground">
+                  After creating, open the carrier to add contacts, documents, insurance, trucks, drivers and accounting.
+                </p>
               </div>
               <DialogFooter>
-                <Button disabled={!form.name || create.isPending} onClick={() => create.mutate()}>Save</Button>
+                <Button variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
+                <Button disabled={!form.name || create.isPending} onClick={() => create.mutate()}>
+                  {create.isPending ? "Saving…" : "Save carrier"}
+                </Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
