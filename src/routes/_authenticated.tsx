@@ -23,6 +23,7 @@ const mainNav = [
   { to: "/shippers", label: "Shippers", icon: Building2 },
   { to: "/invoices", label: "Invoices", icon: FileText },
   { to: "/expenses", label: "Company Expenses", icon: Wallet },
+  { to: "/settings", label: "Settings", icon: SettingsIcon },
 ] as const;
 
 const adminNav = [
