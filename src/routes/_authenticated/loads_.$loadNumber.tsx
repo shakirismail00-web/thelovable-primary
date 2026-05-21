@@ -434,7 +434,7 @@ function LoadDetailPage() {
                         {reached ? <CheckCircle2 className="h-4 w-4" /> : <Circle className="h-4 w-4" />}
                       </div>
                       <span className={cn("text-[10px] uppercase tracking-wider", reached ? "text-foreground" : "text-muted-foreground")}>
-                        {stage.replace("_", " ")}
+                        {stage.replace(/_/g, " ")}
                       </span>
                     </div>
                     {i < STATUS_STAGES.length - 1 && (
