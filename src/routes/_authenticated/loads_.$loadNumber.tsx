@@ -53,9 +53,9 @@ function statusTone(status: string): string {
 }
 
 function stageIndex(status: string): number {
-  if (status === "delivered" || status === "paid") return 4;
-  if (status === "in_transit") return 3;
-  if (status === "booked") return 1;
+  if (status === "delivered" || status === "paid") return 5;
+  if (status === "in_transit") return 4;
+  if (status === "booked") return 2;
   if (status === "pending") return 0;
   return 0;
 }
