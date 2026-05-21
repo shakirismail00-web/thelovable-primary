@@ -18,6 +18,7 @@ import { Route as RateconSignRouteImport } from './routes/ratecon.sign'
 import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe'
 import { Route as AuthenticatedShippersRouteImport } from './routes/_authenticated/shippers'
 import { Route as AuthenticatedShipmentsRouteImport } from './routes/_authenticated/shipments'
+import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedLoadsRouteImport } from './routes/_authenticated/loads'
 import { Route as AuthenticatedInvoicesRouteImport } from './routes/_authenticated/invoices'
 import { Route as AuthenticatedExpensesRouteImport } from './routes/_authenticated/expenses'
@@ -82,6 +83,11 @@ const AuthenticatedShippersRoute = AuthenticatedShippersRouteImport.update({
 const AuthenticatedShipmentsRoute = AuthenticatedShipmentsRouteImport.update({
   id: '/shipments',
   path: '/shipments',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedLoadsRoute = AuthenticatedLoadsRouteImport.update({
@@ -212,6 +218,7 @@ export interface FileRoutesByFullPath {
   '/expenses': typeof AuthenticatedExpensesRoute
   '/invoices': typeof AuthenticatedInvoicesRoute
   '/loads': typeof AuthenticatedLoadsRoute
+  '/settings': typeof AuthenticatedSettingsRoute
   '/shipments': typeof AuthenticatedShipmentsRoute
   '/shippers': typeof AuthenticatedShippersRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
@@ -243,6 +250,7 @@ export interface FileRoutesByTo {
   '/expenses': typeof AuthenticatedExpensesRoute
   '/invoices': typeof AuthenticatedInvoicesRoute
   '/loads': typeof AuthenticatedLoadsRoute
+  '/settings': typeof AuthenticatedSettingsRoute
   '/shipments': typeof AuthenticatedShipmentsRoute
   '/shippers': typeof AuthenticatedShippersRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
@@ -276,6 +284,7 @@ export interface FileRoutesById {
   '/_authenticated/expenses': typeof AuthenticatedExpensesRoute
   '/_authenticated/invoices': typeof AuthenticatedInvoicesRoute
   '/_authenticated/loads': typeof AuthenticatedLoadsRoute
+  '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/shipments': typeof AuthenticatedShipmentsRoute
   '/_authenticated/shippers': typeof AuthenticatedShippersRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
@@ -309,6 +318,7 @@ export interface FileRouteTypes {
     | '/expenses'
     | '/invoices'
     | '/loads'
+    | '/settings'
     | '/shipments'
     | '/shippers'
     | '/email/unsubscribe'
@@ -340,6 +350,7 @@ export interface FileRouteTypes {
     | '/expenses'
     | '/invoices'
     | '/loads'
+    | '/settings'
     | '/shipments'
     | '/shippers'
     | '/email/unsubscribe'
@@ -372,6 +383,7 @@ export interface FileRouteTypes {
     | '/_authenticated/expenses'
     | '/_authenticated/invoices'
     | '/_authenticated/loads'
+    | '/_authenticated/settings'
     | '/_authenticated/shipments'
     | '/_authenticated/shippers'
     | '/email/unsubscribe'
@@ -471,6 +483,13 @@ declare module '@tanstack/react-router' {
       path: '/shipments'
       fullPath: '/shipments'
       preLoaderRoute: typeof AuthenticatedShipmentsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/settings': {
+      id: '/_authenticated/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AuthenticatedSettingsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/loads': {
@@ -630,6 +649,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedExpensesRoute: typeof AuthenticatedExpensesRoute
   AuthenticatedInvoicesRoute: typeof AuthenticatedInvoicesRoute
   AuthenticatedLoadsRoute: typeof AuthenticatedLoadsRoute
+  AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedShipmentsRoute: typeof AuthenticatedShipmentsRoute
   AuthenticatedShippersRoute: typeof AuthenticatedShippersRoute
   AuthenticatedAdminEmailSettingsRoute: typeof AuthenticatedAdminEmailSettingsRoute
@@ -651,6 +671,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedExpensesRoute: AuthenticatedExpensesRoute,
   AuthenticatedInvoicesRoute: AuthenticatedInvoicesRoute,
   AuthenticatedLoadsRoute: AuthenticatedLoadsRoute,
+  AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedShipmentsRoute: AuthenticatedShipmentsRoute,
   AuthenticatedShippersRoute: AuthenticatedShippersRoute,
   AuthenticatedAdminEmailSettingsRoute: AuthenticatedAdminEmailSettingsRoute,
