@@ -123,7 +123,8 @@ export async function fetchCarrierPayments() {
 async function fetchRowsByIds(table: string, ids: string[], columns: string) {
   if (!ids.length) return new Map<string, Record<string, unknown>>();
   const { data } = await supabase.from(table as any).select(columns).in("id", ids);
-  return new Map(((data ?? []) as Array<Record<string, unknown>>).map((row) => [String(row.id), row]));
+  const rows = (data ?? []) as unknown as Array<Record<string, unknown>>;
+  return new Map(rows.map((row) => [String(row.id), row]));
 }
 
 export async function fetchInvoiceDetail(kind: InvoiceKind, id: string) {
