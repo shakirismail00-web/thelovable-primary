@@ -1,89 +1,92 @@
-## Carrier Management Module
+# Invoices & Payments Module Redesign
 
-This is a large module. I'll build it in one cohesive pass: database first, then list page, then multi-tab profile page, all wired to existing dark theme + RBAC (super_admin = full edit, dispatcher = read-only).
+Complete overhaul of the invoicing module to separate Accounts Receivable (customer/shipper invoices) from Accounts Payable (carrier payments), with a finance dashboard, aging buckets, alerts, detail pages, and reporting.
 
-### 1. Database (migration)
+## Scope
 
-Extend existing `carriers` table with new columns, and add supporting tables. All tables get RLS: SELECT for all authenticated, INSERT/UPDATE/DELETE for `is_super_admin(auth.uid())` only.
+### 1. Database (Supabase migration)
 
-**Extend `carriers`:**
-- `legal_name`, `dba_name`, `ein_number`, `website`, `years_in_business` (int)
-- `safety_rating` (text: satisfactory/conditional/unsatisfactory/none)
-- `dispatch_email`, `factoring_enabled` (bool), `is_favorite` (bool)
-- `internal_notes`, `blacklisted` (bool), `blacklist_reason`
-- `fraud_risk` (text: low/medium/high), `last_used_at` (timestamptz)
+New / extended tables:
 
-**New tables (all `carrier_id uuid` FK + standard timestamps):**
-- `carrier_contacts` — role, name, phone, ext, email
-- `carrier_documents` — type, file_path, file_name, expires_at, uploaded_by, uploaded_at
-- `carrier_insurance` — provider, agent_name, agent_phone, policy_number, coverage_type (cargo/liability), coverage_amount, expires_at
-- `carrier_trucks` — truck_number, plate, vin, truck_type, trailer_type, max_weight, driver_name, active
-- `carrier_accounting` (1:1) — factoring_company, factoring_email, factoring_phone, quick_pay_eligible, payment_terms, ach_routing, ach_account, bank_name, remittance_email, credit_limit, notes
-- `carrier_comments` — body, author_user_id, sentiment (positive/negative/neutral), tag, pinned, attachment_path
-- `carrier_compliance_logs` — check_type, status, note, checked_by, checked_at
-- `carrier_audit_log` — actor_user_id, action, field_changed, old_value, new_value, created_at (trigger-populated on carriers updates)
+- **`customer_invoices`** (AR) — invoice_number (auto), load_id, shipper_id, invoice_date, due_date, terms_days (default 30), amount, paid_amount, balance (generated), status (`draft|sent|viewed|partial|paid|overdue|collections`), payment_method, factoring_company_id, last_followup_at, viewed_at, sent_at, notes, internal_notes, created_by, dispatcher_id, timestamps.
+- **`carrier_payments`** (AP) — carrier_invoice_number, load_id, carrier_id, delivery_date, invoice_received_date, due_date, terms_days (default 30), amount, paid_amount, balance (generated), status (`awaiting_docs|invoice_received|ready|scheduled|paid|overdue|on_hold`), quick_pay (bool), factoring_company_id, payment_method (`ach|check|wire|quickpay`), payment_reference, paid_at, scheduled_for, docs_pod (bool), docs_bol (bool), docs_invoice (bool), docs_ratecon (bool), notes, internal_notes, hold_reason, dispatcher_id, timestamps.
+- **`factoring_companies`** — name, contact, phone, email, address, remittance_email, mc_number, notes.
+- **`invoice_documents`** — polymorphic (invoice_kind `customer|carrier`, invoice_id, type `invoice|pod|bol|ratecon|lumper|detention|proof_of_payment|other`, file_path, file_name, uploaded_by).
+- **`payment_history`** — polymorphic (invoice_kind, invoice_id, amount, payment_method, reference, paid_at, recorded_by, note).
+- **`invoice_notes`** — polymorphic (invoice_kind, invoice_id, body, author_user_id, pinned).
+- **`invoice_reminders`** — polymorphic, sent_at, channel (`email|manual`), template, sent_by.
+- **`invoice_audit_log`** — polymorphic, action, field_changed, old_value, new_value, actor_user_id.
 
-Drivers already exist in `drivers` table linked by `carrier_id` — reuse it.
-Business history derived from existing `loads` table (no new table needed).
+Triggers/functions:
 
-**Storage:** reuse existing private `load-documents` bucket OR create new `carrier-documents` bucket. I'll create `carrier-documents` (private) with super-admin-only write, all-authenticated read.
+- `set_invoice_number()` — auto-generates `INV-YYYY-NNNN` for customer invoices.
+- `set_carrier_invoice_number()` — auto-generates `BILL-YYYY-NNNN`.
+- `update_invoice_status()` — recomputes `paid|partial|overdue` based on `paid_amount`, `balance`, `due_date`.
+- `*_audit_trigger` for both invoice tables.
+- Generated columns: `balance = amount - paid_amount`, `aging_days = today - due_date` (computed in views).
+- Views: `v_ar_aging_buckets`, `v_ap_aging_buckets`, `v_finance_kpis`.
 
-### 2. Permissions
+RLS:
 
-Use existing `useAuth().isSuperAdmin` everywhere. All mutating buttons/forms render only if super admin. Server still enforces via RLS.
+- SELECT: any authenticated user (read-only visibility).
+- INSERT/UPDATE/DELETE on invoices, payments, factoring_companies: super admin only.
+- INSERT on `payment_history`, `invoice_notes`, `invoice_reminders`, `invoice_documents`: super admin only.
+- `invoice_audit_log`: SELECT all auth, INSERT trigger-only.
 
-### 3. List page (`/carriers`)
+Storage bucket: `invoice-documents` (private).
 
-Replace existing minimal table with:
-- Search input (name/MC/DOT/phone/email)
-- Filter chips: All / Approved / Pending / Blacklisted / Expired Insurance / Factoring / High Performing
-- Sort dropdown (name, last used, total revenue, loads)
-- Columns per spec, with status/insurance/factoring badges
-- Computed columns (total_loads, total_revenue, last_used) via a single aggregated query from `loads`
-- Pagination (20/page)
-- Row click → `/carriers/$carrierId`
-- Super admin: "Add carrier" button (opens dialog → routes to new detail page or inline)
+Backfill: migrate existing `public.invoices` rows into `customer_invoices` (best-effort using existing load linkage); leave legacy `invoices` table intact for now to avoid breaking the legacy page.
 
-### 4. Detail page (`/carriers/$carrierId`)
+### 2. Backend helpers (`src/lib/invoices.ts`)
 
-New file `src/routes/_authenticated/carriers_.$carrierId.tsx`. Sticky header (name, MC, status badges, quick call/email buttons, favorite star, super-admin actions: Edit/Blacklist/Delete). Tabs using shadcn `Tabs`:
+- `fetchAr()`, `fetchAp()`, `fetchInvoice(kind, id)`.
+- `fetchFinanceKpis()` — single round-trip returning all dashboard KPIs (AR outstanding, due-this-week, overdue, avg-days-to-receive, MTD revenue, paid/unpaid ratio; same for AP; cash-flow health).
+- `fetchAgingBuckets(kind)` — returns buckets `current|1-15|16-30|31-45|46-60|60+` with count + total.
+- `fetchAlerts()` — unpaid carriers >20d, overdue customers, missing docs, quickpay-due-today, large balances.
+- Mutations: `recordPayment`, `markPaid`, `scheduleCarrierPayment`, `holdCarrierPayment`, `addReminder`, `addNote`, `uploadInvoiceDoc`, `createCustomerInvoice`, `createCarrierPayment`, `updateInvoice`.
+- CSV/Excel/PDF export helpers built on existing `exportCsv` + `pdf-docs`.
 
-1. General — editable form (super admin), readonly grid (dispatcher)
-2. Contacts — list + add/edit/delete dialog
-3. Documents — upload (drag/drop), list with expiry badges, view/download via signed URL
-4. Insurance — multiple policies, expiry warnings, status badge
-5. Trucks — list + add/edit/delete
-6. Drivers — reuse `drivers` table filtered by carrier_id
-7. Accounting — single record edit form (super admin only sees sensitive bank fields)
-8. Business History — stats cards + monthly revenue chart (recharts, already installed) computed from loads
-9. Comments — feed with sentiment tags, pin (super admin), file attachment, mention-style plain text
-10. Compliance — checklist (FMCSA, insurance verified, watchlist, fraud flag) + log
+### 3. Routes / UI
 
-### 5. Audit trail
+- **`/_authenticated/invoices`** (rewritten) — finance dashboard at top + two tabs:
+  - **Customer Invoices (AR)** — filter chips (Paid, Unpaid, Overdue, Due this week, High value, By shipper, By dispatcher, By factoring), search, table with all required columns, expandable rows showing payment history, row actions menu (mark paid, record partial, resend, download PDF, add note).
+  - **Carrier Payments (AP)** — filter chips (Due soon, Overdue, QuickPay, Factoring, Missing docs, High balance, Recently paid), search, table with required columns, document-completeness pill (POD/BOL/INV/RC), row actions (mark paid, schedule, hold, upload proof, add note).
+  - Top KPI strip with AR cards, AP cards, and alert cards (yellow >20d, red >30d for carrier payments).
+  - Aging-bucket strip (toggle AR/AP).
+  - Cash-flow health card (in + out + expected margin + exposure).
+- **`/_authenticated/invoices_.customer.$invoiceId`** — Customer invoice detail: load summary, pickup/delivery, carrier used, revenue breakdown, accessorials, timeline, communication log (reminders), documents, payment history, notes.
+- **`/_authenticated/invoices_.carrier.$paymentId`** — Carrier payment detail: carrier profile, load, rate confirmation, carrier invoice, POD status with missing-docs warning, payment timeline, accounting notes, factoring details, ACH/check details, approval history.
+- **`/_authenticated/invoices_.reports`** — Reports page with AR/AP Aging, Profitability, Carrier Payment, Customer Revenue, Margin, Monthly Cash Flow, Dispatcher Profitability, Customer Payment Trends. Each report has filters + CSV/PDF export.
 
-Postgres trigger on `carriers` UPDATE writes to `carrier_audit_log` (similar pattern to existing `loads_audit_trigger`). Shown as a sub-section on General or Compliance tab.
+### 4. UI / Design
 
-### 6. UI details
+- Premium dark accounting feel matching existing module style.
+- Color-coded status pills via `StatusPill` (extend with new statuses).
+- `recharts` for aging bars, cash-flow line, AR/AP trend.
+- Sticky summary bar at top of each tab (totals + paid/unpaid ratio).
+- Edit/delete/pay actions hidden for non-admin users (`useUserRole` -> `is_super_admin`).
+- Mobile-responsive tables (horizontal scroll + condensed view).
 
-- Match existing dark theme via semantic tokens (`bg-muted/30`, `text-muted-foreground`, `StatusPill`)
-- Icons: lucide (Truck, Shield, FileText, Users, DollarSign, BarChart3, MessageSquare, ShieldCheck)
-- Skeletons during load, empty states per tab
-- Confirmation `AlertDialog` for destructive actions
-- Insurance expiry: red if past, amber if <30 days, green otherwise
+### 5. Out of scope (this iteration)
 
-### 7. Files to create/edit
+- QuickBooks live sync, email delivery, view-tracking pixels, recurring billing, bulk processing, payment calendar (placeholders/stubs with TODO badges so the surface exists but does not pretend to be wired).
+- Bell notifications system is left as data + dashboard cards only (no global notification center yet).
 
-- `supabase/migrations/...` — schema + RLS + storage bucket + audit trigger
-- `src/routes/_authenticated/carriers.tsx` — rewrite list
-- `src/routes/_authenticated/carriers_.$carrierId.tsx` — new detail page
-- `src/components/carriers/*` — small tab components (General, Contacts, Documents, Insurance, Trucks, Drivers, Accounting, History, Comments, Compliance) to keep file sizes reasonable
-- `src/lib/carriers.ts` — shared query helpers (carrier stats from loads)
+## Technical notes (engineering)
 
-### Notes / trade-offs
+- Polymorphic `invoice_kind` columns use a check constraint + composite indexes; cleaner than two parallel tables for docs/notes/history.
+- Status is recomputed by trigger on `paid_amount` / `due_date` changes; the UI never writes a derived status directly.
+- All finance reads go through one `fetchFinanceKpis` RPC-style function returning a JSON aggregate to keep dashboard latency low (single round-trip).
+- Server functions are NOT required — the page is admin-gated client-side and RLS is the source of truth for writes; reads use the browser Supabase client.
+- Legacy `public.invoices` page is replaced by the new dashboard at the same URL; the legacy table stays in the schema until a follow-up cleanup.
 
-- "Mention drivers in comments" rendered as simple `@driver-name` text autocomplete (not full rich-text mentions) to keep scope tight
-- "Expiration reminder notifications" implemented as in-app badges on list/dashboard; email notifications skipped (no email infra wired)
-- Business history charts: monthly revenue bar chart + summary cards; advanced lane analytics shown as top-5 list
-- Existing carrier rows will get sensible defaults for new columns
+## Build order
 
-Approve and I'll execute the migration + build all the screens.
+1. Run Supabase migration (schema, RLS, triggers, storage bucket, backfill).
+2. Add `src/lib/invoices.ts` data layer.
+3. Rewrite `src/routes/_authenticated/invoices.tsx` (dashboard + two tabs).
+4. Add `invoices_.customer.$invoiceId.tsx` and `invoices_.carrier.$paymentId.tsx` detail pages.
+5. Add `invoices_.reports.tsx`.
+6. Wire nav (sidebar already has Invoices; add Reports sub-link).
+
+Shall I proceed?
