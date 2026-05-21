@@ -202,7 +202,7 @@ function ShipmentDetailPage() {
               ))}
             </div>
           )}
-          {l?.id && (
+          {Boolean(l?.id) && (
             <div className="mt-3">
               <Button size="sm" variant="outline" asChild>
                 <Link to="/loads/$loadNumber" params={{ loadNumber: l.load_number as string }}>Open load to upload documents</Link>
