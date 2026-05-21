@@ -518,6 +518,12 @@ function NewLoadPage() {
                   <F label="Detention ($)"><Input type="number" value={form.detention} onChange={(e) => set("detention", e.target.value)} /></F>
                   <F label="Layover ($)"><Input type="number" value={form.layover} onChange={(e) => set("layover", e.target.value)} /></F>
                   <F label="Other Expenses ($)"><Input type="number" value={form.other_expenses} onChange={(e) => set("other_expenses", e.target.value)} /></F>
+                  <F label={`Factoring (${(rates.standardFactoringRate * 100).toFixed(2)}%)`}>
+                    <div className="flex items-center h-9 gap-2">
+                      <Switch checked={form.factoring_enabled} onCheckedChange={(v) => set("factoring_enabled", v)} />
+                      <span className="text-xs text-muted-foreground">{form.factoring_enabled ? "On — fee applied" : "Off — no factoring fee"}</span>
+                    </div>
+                  </F>
                   <F label="Quick Pay">
                     <div className="flex items-center h-9"><Switch checked={form.quick_pay} onCheckedChange={(v) => set("quick_pay", v)} /></div>
                   </F>
