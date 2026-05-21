@@ -138,6 +138,8 @@ function LoadDetailPage() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["load-detail", loadNumber] });
+      qc.invalidateQueries({ queryKey: ["load-customer-invoice", loadId] });
+      qc.invalidateQueries({ queryKey: ["load-carrier-payment", loadId] });
       qc.invalidateQueries({ queryKey: ["load-status-history", loadId] });
       qc.invalidateQueries({ queryKey: ["load-activity-log", loadId] });
       qc.invalidateQueries({ queryKey: ["loads"] });
@@ -234,6 +236,7 @@ function LoadDetailPage() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["load-docs", loadId] });
+      qc.invalidateQueries({ queryKey: ["load-carrier-payment", loadId] });
       toast.success("Document uploaded");
     },
     onError: (e: Error) => toast.error(e.message),
@@ -312,15 +315,6 @@ function LoadDetailPage() {
         uploaded_by: user.id,
       });
       if (insErr) throw insErr;
-      if (kind === "invoice") {
-        await supabase.from("invoices").insert({
-          load_id: load.id,
-          assigned_dispatcher_id: load.assigned_dispatcher_id,
-          amount: invoiceTotal,
-          status: "pending",
-        });
-        await supabase.from("loads").update({ invoice_status: "invoiced" }).eq("id", load.id);
-      }
       // Open preview in a new tab immediately
       const url = URL.createObjectURL(blob);
       window.open(url, "_blank");
