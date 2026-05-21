@@ -113,7 +113,10 @@ function Dashboard() {
   const byStatus = useMemo(() => {
     const counts: Record<string, number> = {};
     loads.forEach((l) => { counts[l.status] = (counts[l.status] || 0) + 1; });
-    return Object.entries(counts).map(([name, value]) => ({ name, value }));
+    return Object.entries(counts).map(([name, value]) => ({
+      name: name.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
+      value,
+    }));
   }, [loads]);
 
   const leaderboard = useMemo(() => {
@@ -139,7 +142,15 @@ function Dashboard() {
       .sort((a, b) => b.profit - a.profit);
   }, [loads, isSuperAdmin, profilesQuery.data, rates]);
 
-  const PIE_COLORS = ["oklch(0.68 0.18 38)", "oklch(0.7 0.16 155)", "oklch(0.7 0.14 220)", "oklch(0.8 0.16 85)", "oklch(0.6 0.2 320)"];
+  // Dark-yellow accented palette
+  const PIE_COLORS = [
+    "oklch(0.78 0.16 90)",   // dark yellow
+    "oklch(0.7 0.16 155)",   // green
+    "oklch(0.7 0.14 220)",   // blue
+    "oklch(0.65 0.14 50)",   // amber-brown
+    "oklch(0.6 0.2 320)",    // magenta
+    "oklch(0.55 0.17 30)",   // rust
+  ];
 
   return (
     <>
