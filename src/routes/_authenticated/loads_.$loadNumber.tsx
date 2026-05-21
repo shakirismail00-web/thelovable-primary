@@ -29,7 +29,7 @@ export const Route = createFileRoute("/_authenticated/loads_/$loadNumber")({
 });
 
 const STATUSES = ["pending", "booked", "in_transit", "delivered", "tonu", "cancelled", "paid"] as const;
-const STATUS_STAGES = ["booked", "dispatched", "pickup", "in_transit", "delivered"] as const;
+const STATUS_STAGES = ["booked", "ratecon_accepted", "dispatched", "pickup", "in_transit", "delivered"] as const;
 const DOC_TYPES = [
   { key: "rate_confirmation", label: "Rate Confirmation" },
   { key: "bol", label: "BOL" },
@@ -53,9 +53,9 @@ function statusTone(status: string): string {
 }
 
 function stageIndex(status: string): number {
-  if (status === "delivered" || status === "paid") return 4;
-  if (status === "in_transit") return 3;
-  if (status === "booked") return 1;
+  if (status === "delivered" || status === "paid") return 5;
+  if (status === "in_transit") return 4;
+  if (status === "booked") return 2;
   if (status === "pending") return 0;
   return 0;
 }
@@ -96,6 +96,11 @@ function LoadDetailPage() {
   const notesQ = useQuery({
     queryKey: ["load-notes", loadId],
     queryFn: async () => (await supabase.from("load_notes").select("*").eq("load_id", loadId!).order("created_at", { ascending: false })).data ?? [],
+    enabled: !!loadId,
+  });
+  const rateconSigQ = useQuery({
+    queryKey: ["load-ratecon-sig", loadId],
+    queryFn: async () => (await supabase.from("ratecon_signatures").select("signed_at").eq("load_id", loadId!).not("signed_at", "is", null).order("signed_at", { ascending: false }).limit(1)).data ?? [],
     enabled: !!loadId,
   });
   const historyQ = useQuery({
@@ -351,7 +356,9 @@ function LoadDetailPage() {
   const shipperName = load.shippers?.name || load.customer_name || "—";
   const dispatcherName = profileMap.get(load.assigned_dispatcher_id) || "—";
   const bookedByName = load.booked_by_user_id ? profileMap.get(load.booked_by_user_id) || "—" : "—";
-  const currentStage = stageIndex(load.status);
+  const rateconSigned = (rateconSigQ.data?.length ?? 0) > 0;
+  const baseStage = stageIndex(load.status);
+  const currentStage = rateconSigned ? Math.max(baseStage, 1) : baseStage;
   const ar = customerInvoiceQ.data;
   const ap = carrierPaymentQ.data;
   const apAging = ap?.invoice_received_date || ap?.delivery_date ? daysBetween(ap.invoice_received_date || ap.delivery_date) : 0;
@@ -427,7 +434,7 @@ function LoadDetailPage() {
                         {reached ? <CheckCircle2 className="h-4 w-4" /> : <Circle className="h-4 w-4" />}
                       </div>
                       <span className={cn("text-[10px] uppercase tracking-wider", reached ? "text-foreground" : "text-muted-foreground")}>
-                        {stage.replace("_", " ")}
+                        {stage.replace(/_/g, " ")}
                       </span>
                     </div>
                     {i < STATUS_STAGES.length - 1 && (
