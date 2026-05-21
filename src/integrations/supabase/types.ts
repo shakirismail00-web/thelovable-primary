@@ -49,8 +49,371 @@ export type Database = {
           },
         ]
       }
+      carrier_accounting: {
+        Row: {
+          ach_account: string | null
+          ach_routing: string | null
+          bank_name: string | null
+          carrier_id: string
+          credit_limit: number | null
+          factoring_company: string | null
+          factoring_email: string | null
+          factoring_phone: string | null
+          notes: string | null
+          payment_terms: string | null
+          quick_pay_eligible: boolean | null
+          remittance_email: string | null
+          updated_at: string
+        }
+        Insert: {
+          ach_account?: string | null
+          ach_routing?: string | null
+          bank_name?: string | null
+          carrier_id: string
+          credit_limit?: number | null
+          factoring_company?: string | null
+          factoring_email?: string | null
+          factoring_phone?: string | null
+          notes?: string | null
+          payment_terms?: string | null
+          quick_pay_eligible?: boolean | null
+          remittance_email?: string | null
+          updated_at?: string
+        }
+        Update: {
+          ach_account?: string | null
+          ach_routing?: string | null
+          bank_name?: string | null
+          carrier_id?: string
+          credit_limit?: number | null
+          factoring_company?: string | null
+          factoring_email?: string | null
+          factoring_phone?: string | null
+          notes?: string | null
+          payment_terms?: string | null
+          quick_pay_eligible?: boolean | null
+          remittance_email?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "carrier_accounting_carrier_id_fkey"
+            columns: ["carrier_id"]
+            isOneToOne: true
+            referencedRelation: "carriers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      carrier_audit_log: {
+        Row: {
+          action: string
+          actor_user_id: string | null
+          carrier_id: string
+          created_at: string
+          field_changed: string | null
+          id: string
+          new_value: string | null
+          old_value: string | null
+        }
+        Insert: {
+          action: string
+          actor_user_id?: string | null
+          carrier_id: string
+          created_at?: string
+          field_changed?: string | null
+          id?: string
+          new_value?: string | null
+          old_value?: string | null
+        }
+        Update: {
+          action?: string
+          actor_user_id?: string | null
+          carrier_id?: string
+          created_at?: string
+          field_changed?: string | null
+          id?: string
+          new_value?: string | null
+          old_value?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "carrier_audit_log_carrier_id_fkey"
+            columns: ["carrier_id"]
+            isOneToOne: false
+            referencedRelation: "carriers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      carrier_comments: {
+        Row: {
+          attachment_path: string | null
+          author_user_id: string | null
+          body: string
+          carrier_id: string
+          created_at: string
+          id: string
+          pinned: boolean
+          sentiment: string | null
+          tag: string | null
+        }
+        Insert: {
+          attachment_path?: string | null
+          author_user_id?: string | null
+          body: string
+          carrier_id: string
+          created_at?: string
+          id?: string
+          pinned?: boolean
+          sentiment?: string | null
+          tag?: string | null
+        }
+        Update: {
+          attachment_path?: string | null
+          author_user_id?: string | null
+          body?: string
+          carrier_id?: string
+          created_at?: string
+          id?: string
+          pinned?: boolean
+          sentiment?: string | null
+          tag?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "carrier_comments_carrier_id_fkey"
+            columns: ["carrier_id"]
+            isOneToOne: false
+            referencedRelation: "carriers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      carrier_compliance_logs: {
+        Row: {
+          carrier_id: string
+          check_type: string
+          checked_by: string | null
+          created_at: string
+          id: string
+          note: string | null
+          status: string
+        }
+        Insert: {
+          carrier_id: string
+          check_type: string
+          checked_by?: string | null
+          created_at?: string
+          id?: string
+          note?: string | null
+          status?: string
+        }
+        Update: {
+          carrier_id?: string
+          check_type?: string
+          checked_by?: string | null
+          created_at?: string
+          id?: string
+          note?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "carrier_compliance_logs_carrier_id_fkey"
+            columns: ["carrier_id"]
+            isOneToOne: false
+            referencedRelation: "carriers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      carrier_contacts: {
+        Row: {
+          carrier_id: string
+          created_at: string
+          email: string | null
+          extension: string | null
+          id: string
+          name: string
+          phone: string | null
+          role: string | null
+        }
+        Insert: {
+          carrier_id: string
+          created_at?: string
+          email?: string | null
+          extension?: string | null
+          id?: string
+          name: string
+          phone?: string | null
+          role?: string | null
+        }
+        Update: {
+          carrier_id?: string
+          created_at?: string
+          email?: string | null
+          extension?: string | null
+          id?: string
+          name?: string
+          phone?: string | null
+          role?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "carrier_contacts_carrier_id_fkey"
+            columns: ["carrier_id"]
+            isOneToOne: false
+            referencedRelation: "carriers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      carrier_documents: {
+        Row: {
+          carrier_id: string
+          created_at: string
+          expires_at: string | null
+          file_name: string | null
+          file_path: string
+          id: string
+          type: string
+          uploaded_by: string | null
+        }
+        Insert: {
+          carrier_id: string
+          created_at?: string
+          expires_at?: string | null
+          file_name?: string | null
+          file_path: string
+          id?: string
+          type: string
+          uploaded_by?: string | null
+        }
+        Update: {
+          carrier_id?: string
+          created_at?: string
+          expires_at?: string | null
+          file_name?: string | null
+          file_path?: string
+          id?: string
+          type?: string
+          uploaded_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "carrier_documents_carrier_id_fkey"
+            columns: ["carrier_id"]
+            isOneToOne: false
+            referencedRelation: "carriers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      carrier_insurance: {
+        Row: {
+          agent_email: string | null
+          agent_name: string | null
+          agent_phone: string | null
+          carrier_id: string
+          coverage_amount: number | null
+          coverage_type: string
+          created_at: string
+          expires_at: string | null
+          id: string
+          policy_number: string | null
+          provider: string | null
+        }
+        Insert: {
+          agent_email?: string | null
+          agent_name?: string | null
+          agent_phone?: string | null
+          carrier_id: string
+          coverage_amount?: number | null
+          coverage_type?: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          policy_number?: string | null
+          provider?: string | null
+        }
+        Update: {
+          agent_email?: string | null
+          agent_name?: string | null
+          agent_phone?: string | null
+          carrier_id?: string
+          coverage_amount?: number | null
+          coverage_type?: string
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          policy_number?: string | null
+          provider?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "carrier_insurance_carrier_id_fkey"
+            columns: ["carrier_id"]
+            isOneToOne: false
+            referencedRelation: "carriers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      carrier_trucks: {
+        Row: {
+          active: boolean
+          carrier_id: string
+          created_at: string
+          driver_name: string | null
+          id: string
+          max_weight: number | null
+          plate: string | null
+          trailer_type: string | null
+          truck_number: string | null
+          truck_type: string | null
+          vin: string | null
+        }
+        Insert: {
+          active?: boolean
+          carrier_id: string
+          created_at?: string
+          driver_name?: string | null
+          id?: string
+          max_weight?: number | null
+          plate?: string | null
+          trailer_type?: string | null
+          truck_number?: string | null
+          truck_type?: string | null
+          vin?: string | null
+        }
+        Update: {
+          active?: boolean
+          carrier_id?: string
+          created_at?: string
+          driver_name?: string | null
+          id?: string
+          max_weight?: number | null
+          plate?: string | null
+          trailer_type?: string | null
+          truck_number?: string | null
+          truck_type?: string | null
+          vin?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "carrier_trucks_carrier_id_fkey"
+            columns: ["carrier_id"]
+            isOneToOne: false
+            referencedRelation: "carriers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       carriers: {
         Row: {
+          blacklist_reason: string | null
+          blacklisted: boolean
           carrier_phone: string | null
           compliance_status: string | null
           contact_email: string | null
@@ -58,15 +421,30 @@ export type Database = {
           contact_phone: string | null
           created_at: string
           created_by: string | null
+          dba_name: string | null
+          dispatch_email: string | null
           dot_number: string | null
+          ein_number: string | null
+          factoring_enabled: boolean
+          fraud_risk: string | null
           id: string
           insurance_expiry: string | null
+          internal_notes: string | null
+          is_favorite: boolean
+          last_used_at: string | null
+          legal_name: string | null
           mc_number: string | null
           name: string
           notes: string | null
+          safety_rating: string | null
           status: Database["public"]["Enums"]["partner_status"]
+          updated_at: string
+          website: string | null
+          years_in_business: number | null
         }
         Insert: {
+          blacklist_reason?: string | null
+          blacklisted?: boolean
           carrier_phone?: string | null
           compliance_status?: string | null
           contact_email?: string | null
@@ -74,15 +452,30 @@ export type Database = {
           contact_phone?: string | null
           created_at?: string
           created_by?: string | null
+          dba_name?: string | null
+          dispatch_email?: string | null
           dot_number?: string | null
+          ein_number?: string | null
+          factoring_enabled?: boolean
+          fraud_risk?: string | null
           id?: string
           insurance_expiry?: string | null
+          internal_notes?: string | null
+          is_favorite?: boolean
+          last_used_at?: string | null
+          legal_name?: string | null
           mc_number?: string | null
           name: string
           notes?: string | null
+          safety_rating?: string | null
           status?: Database["public"]["Enums"]["partner_status"]
+          updated_at?: string
+          website?: string | null
+          years_in_business?: number | null
         }
         Update: {
+          blacklist_reason?: string | null
+          blacklisted?: boolean
           carrier_phone?: string | null
           compliance_status?: string | null
           contact_email?: string | null
@@ -90,13 +483,26 @@ export type Database = {
           contact_phone?: string | null
           created_at?: string
           created_by?: string | null
+          dba_name?: string | null
+          dispatch_email?: string | null
           dot_number?: string | null
+          ein_number?: string | null
+          factoring_enabled?: boolean
+          fraud_risk?: string | null
           id?: string
           insurance_expiry?: string | null
+          internal_notes?: string | null
+          is_favorite?: boolean
+          last_used_at?: string | null
+          legal_name?: string | null
           mc_number?: string | null
           name?: string
           notes?: string | null
+          safety_rating?: string | null
           status?: Database["public"]["Enums"]["partner_status"]
+          updated_at?: string
+          website?: string | null
+          years_in_business?: number | null
         }
         Relationships: []
       }
