@@ -209,10 +209,50 @@ export function generateRateCon(load: LoadLike, dispatcherName: string): jsPDF {
   doc.setFont("helvetica", "bold");
   doc.setFontSize(10);
   doc.text("Acceptance & Signatures", 14, y + 8);
-  signatureBlocks(doc, y + 8, ["Carrier Signature", "Broker Signature"]);
+
+  if (signature) {
+    const sy = y + 14;
+    doc.setDrawColor(10, 125, 58);
+    doc.setFillColor(232, 247, 238);
+    doc.roundedRect(14, sy, 182, 36, 2, 2, "FD");
+    doc.setTextColor(10, 125, 58);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(10);
+    doc.text("ELECTRONICALLY SIGNED & ACCEPTED BY CARRIER", 18, sy + 6);
+    doc.setTextColor(20);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    const sigLines = [
+      `Signer Name:  ${signature.name}`,
+      `Carrier:      ${txt(load.carriers?.name)}${load.carriers?.mc_number ? `  (MC# ${load.carriers.mc_number})` : ""}`,
+      `Signed At:    ${new Date(signature.signedAt).toLocaleString()} (${signature.timezone || "UTC"})`,
+      `IP Address:   ${signature.ip}`,
+      `User Agent:   ${(signature.userAgent || "").slice(0, 90)}`,
+      `Signature ID: ${signature.id}`,
+    ];
+    doc.text(sigLines, 18, sy + 12);
+    doc.setFontSize(7);
+    doc.setTextColor(100);
+    doc.text(
+      "This electronic signature is legally binding under the ESIGN Act (15 U.S.C. \u00a77001) and UETA.",
+      18, sy + 33,
+    );
+    doc.setTextColor(0);
+  } else {
+    signatureBlocks(doc, y + 8, ["Carrier Signature", "Broker Signature"]);
+  }
 
   footer(doc);
   return doc;
+}
+
+export interface RateConSignature {
+  id: string;
+  name: string;
+  ip: string;
+  userAgent?: string;
+  signedAt: string;
+  timezone?: string;
 }
 
 export function generateBOL(load: LoadLike): jsPDF {
