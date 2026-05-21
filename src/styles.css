@@ -348,17 +348,17 @@ aside.app-sidebar > * { position: relative; z-index: 1; }
 }
 .nav-row:hover svg {
   color: #eaeaea;
-  filter: drop-shadow(0 0 6px rgba(245,166,35,0.35));
+  filter: drop-shadow(0 0 6px color-mix(in oklab, var(--primary) 45%, transparent));
 }
 
 /* Active nav row — soft pill + left accent line */
 .nav-row.is-active {
-  color: #f5a623;
-  background: linear-gradient(90deg, rgba(245,166,35,0.10), rgba(245,166,35,0.02) 80%);
+  color: var(--primary);
+  background: linear-gradient(90deg, color-mix(in oklab, var(--primary) 14%, transparent), color-mix(in oklab, var(--primary) 2%, transparent) 80%);
 }
 .nav-row.is-active svg {
-  color: #f5a623;
-  filter: drop-shadow(0 0 8px rgba(245,166,35,0.45));
+  color: var(--primary);
+  filter: drop-shadow(0 0 8px color-mix(in oklab, var(--primary) 55%, transparent));
 }
 .nav-row.is-active::before {
   content: "";
@@ -369,8 +369,8 @@ aside.app-sidebar > * { position: relative; z-index: 1; }
   width: 3px;
   height: 18px;
   border-radius: 2px;
-  background: #f5a623;
-  box-shadow: 0 0 10px rgba(245,166,35,0.7);
+  background: var(--primary);
+  box-shadow: 0 0 10px color-mix(in oklab, var(--primary) 70%, transparent);
 }
 
 /* Section labels */
