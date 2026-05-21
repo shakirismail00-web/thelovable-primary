@@ -19,6 +19,7 @@ import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe
 import { Route as AuthenticatedShippersRouteImport } from './routes/_authenticated/shippers'
 import { Route as AuthenticatedLoadsRouteImport } from './routes/_authenticated/loads'
 import { Route as AuthenticatedInvoicesRouteImport } from './routes/_authenticated/invoices'
+import { Route as AuthenticatedExpensesRouteImport } from './routes/_authenticated/expenses'
 import { Route as AuthenticatedDriversRouteImport } from './routes/_authenticated/drivers'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedCarriersRouteImport } from './routes/_authenticated/carriers'
@@ -84,6 +85,11 @@ const AuthenticatedLoadsRoute = AuthenticatedLoadsRouteImport.update({
 const AuthenticatedInvoicesRoute = AuthenticatedInvoicesRouteImport.update({
   id: '/invoices',
   path: '/invoices',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedExpensesRoute = AuthenticatedExpensesRouteImport.update({
+  id: '/expenses',
+  path: '/expenses',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedDriversRoute = AuthenticatedDriversRouteImport.update({
@@ -190,6 +196,7 @@ export interface FileRoutesByFullPath {
   '/carriers': typeof AuthenticatedCarriersRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/drivers': typeof AuthenticatedDriversRoute
+  '/expenses': typeof AuthenticatedExpensesRoute
   '/invoices': typeof AuthenticatedInvoicesRoute
   '/loads': typeof AuthenticatedLoadsRoute
   '/shippers': typeof AuthenticatedShippersRoute
@@ -218,6 +225,7 @@ export interface FileRoutesByTo {
   '/carriers': typeof AuthenticatedCarriersRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/drivers': typeof AuthenticatedDriversRoute
+  '/expenses': typeof AuthenticatedExpensesRoute
   '/invoices': typeof AuthenticatedInvoicesRoute
   '/loads': typeof AuthenticatedLoadsRoute
   '/shippers': typeof AuthenticatedShippersRoute
@@ -248,6 +256,7 @@ export interface FileRoutesById {
   '/_authenticated/carriers': typeof AuthenticatedCarriersRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/drivers': typeof AuthenticatedDriversRoute
+  '/_authenticated/expenses': typeof AuthenticatedExpensesRoute
   '/_authenticated/invoices': typeof AuthenticatedInvoicesRoute
   '/_authenticated/loads': typeof AuthenticatedLoadsRoute
   '/_authenticated/shippers': typeof AuthenticatedShippersRoute
@@ -278,6 +287,7 @@ export interface FileRouteTypes {
     | '/carriers'
     | '/dashboard'
     | '/drivers'
+    | '/expenses'
     | '/invoices'
     | '/loads'
     | '/shippers'
@@ -306,6 +316,7 @@ export interface FileRouteTypes {
     | '/carriers'
     | '/dashboard'
     | '/drivers'
+    | '/expenses'
     | '/invoices'
     | '/loads'
     | '/shippers'
@@ -335,6 +346,7 @@ export interface FileRouteTypes {
     | '/_authenticated/carriers'
     | '/_authenticated/dashboard'
     | '/_authenticated/drivers'
+    | '/_authenticated/expenses'
     | '/_authenticated/invoices'
     | '/_authenticated/loads'
     | '/_authenticated/shippers'
@@ -441,6 +453,13 @@ declare module '@tanstack/react-router' {
       path: '/invoices'
       fullPath: '/invoices'
       preLoaderRoute: typeof AuthenticatedInvoicesRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/expenses': {
+      id: '/_authenticated/expenses'
+      path: '/expenses'
+      fullPath: '/expenses'
+      preLoaderRoute: typeof AuthenticatedExpensesRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/drivers': {
@@ -569,6 +588,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedCarriersRoute: typeof AuthenticatedCarriersRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedDriversRoute: typeof AuthenticatedDriversRoute
+  AuthenticatedExpensesRoute: typeof AuthenticatedExpensesRoute
   AuthenticatedInvoicesRoute: typeof AuthenticatedInvoicesRoute
   AuthenticatedLoadsRoute: typeof AuthenticatedLoadsRoute
   AuthenticatedShippersRoute: typeof AuthenticatedShippersRoute
@@ -587,6 +607,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedCarriersRoute: AuthenticatedCarriersRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedDriversRoute: AuthenticatedDriversRoute,
+  AuthenticatedExpensesRoute: AuthenticatedExpensesRoute,
   AuthenticatedInvoicesRoute: AuthenticatedInvoicesRoute,
   AuthenticatedLoadsRoute: AuthenticatedLoadsRoute,
   AuthenticatedShippersRoute: AuthenticatedShippersRoute,
