@@ -8,13 +8,15 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { StatusPill } from "@/components/StatusPill";
 import { fmtUSD } from "@/lib/format";
 import { computeFinancials } from "@/lib/finance";
+import { daysBetween, regenerateAccountingForLoad } from "@/lib/invoices";
 import { useFinanceRates } from "@/hooks/use-finance-settings";
 import {
   ArrowLeft, MapPin, Truck, Building2, User, Package, DollarSign, FileText,
   Upload, Download, Trash2, Send, Edit, FilePlus, Receipt, ClipboardList,
-  CheckCircle2, Circle, Clock, Plus, StickyNote, Wrench,
+  CheckCircle2, Circle, Clock, Plus, StickyNote, Wrench, RefreshCw,
 } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
