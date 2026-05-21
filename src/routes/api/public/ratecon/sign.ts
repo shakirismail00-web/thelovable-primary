@@ -212,6 +212,8 @@ export const Route = createFileRoute("/api/public/ratecon/sign")({
           .eq("token", token)
           .maybeSingle();
         if (!sig) return Response.json({ valid: false, reason: "not_found" }, { status: 404 });
+        const acceptsHtml = request.headers.get("accept")?.includes("text/html");
+        if (acceptsHtml) return renderSignPage({ token, sig });
         if (new Date(sig.expires_at) < new Date()) return Response.json({ valid: false, reason: "expired" });
         return Response.json({
           valid: true,
