@@ -360,6 +360,110 @@ export type Database = {
           },
         ]
       }
+      carrier_payments: {
+        Row: {
+          amount: number
+          balance: number | null
+          carrier_id: string | null
+          carrier_invoice_number: string | null
+          created_at: string
+          created_by: string | null
+          delivery_date: string | null
+          dispatcher_id: string | null
+          docs_bol: boolean
+          docs_invoice: boolean
+          docs_pod: boolean
+          docs_ratecon: boolean
+          due_date: string | null
+          factoring_company_id: string | null
+          hold_reason: string | null
+          id: string
+          internal_notes: string | null
+          invoice_received_date: string | null
+          load_id: string | null
+          notes: string | null
+          paid_amount: number
+          paid_at: string | null
+          payment_method: string | null
+          payment_reference: string | null
+          quick_pay: boolean
+          scheduled_for: string | null
+          status: Database["public"]["Enums"]["carrier_payment_status"]
+          terms_days: number
+          updated_at: string
+        }
+        Insert: {
+          amount?: number
+          balance?: number | null
+          carrier_id?: string | null
+          carrier_invoice_number?: string | null
+          created_at?: string
+          created_by?: string | null
+          delivery_date?: string | null
+          dispatcher_id?: string | null
+          docs_bol?: boolean
+          docs_invoice?: boolean
+          docs_pod?: boolean
+          docs_ratecon?: boolean
+          due_date?: string | null
+          factoring_company_id?: string | null
+          hold_reason?: string | null
+          id?: string
+          internal_notes?: string | null
+          invoice_received_date?: string | null
+          load_id?: string | null
+          notes?: string | null
+          paid_amount?: number
+          paid_at?: string | null
+          payment_method?: string | null
+          payment_reference?: string | null
+          quick_pay?: boolean
+          scheduled_for?: string | null
+          status?: Database["public"]["Enums"]["carrier_payment_status"]
+          terms_days?: number
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          balance?: number | null
+          carrier_id?: string | null
+          carrier_invoice_number?: string | null
+          created_at?: string
+          created_by?: string | null
+          delivery_date?: string | null
+          dispatcher_id?: string | null
+          docs_bol?: boolean
+          docs_invoice?: boolean
+          docs_pod?: boolean
+          docs_ratecon?: boolean
+          due_date?: string | null
+          factoring_company_id?: string | null
+          hold_reason?: string | null
+          id?: string
+          internal_notes?: string | null
+          invoice_received_date?: string | null
+          load_id?: string | null
+          notes?: string | null
+          paid_amount?: number
+          paid_at?: string | null
+          payment_method?: string | null
+          payment_reference?: string | null
+          quick_pay?: boolean
+          scheduled_for?: string | null
+          status?: Database["public"]["Enums"]["carrier_payment_status"]
+          terms_days?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "carrier_payments_factoring_company_id_fkey"
+            columns: ["factoring_company_id"]
+            isOneToOne: false
+            referencedRelation: "factoring_companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       carrier_trucks: {
         Row: {
           active: boolean
@@ -506,6 +610,89 @@ export type Database = {
         }
         Relationships: []
       }
+      customer_invoices: {
+        Row: {
+          amount: number
+          balance: number | null
+          created_at: string
+          created_by: string | null
+          dispatcher_id: string | null
+          due_date: string | null
+          factoring_company_id: string | null
+          id: string
+          internal_notes: string | null
+          invoice_date: string
+          invoice_number: string | null
+          last_followup_at: string | null
+          load_id: string | null
+          notes: string | null
+          paid_amount: number
+          payment_method: string | null
+          sent_at: string | null
+          shipper_id: string | null
+          status: Database["public"]["Enums"]["customer_invoice_status"]
+          terms_days: number
+          updated_at: string
+          viewed_at: string | null
+        }
+        Insert: {
+          amount?: number
+          balance?: number | null
+          created_at?: string
+          created_by?: string | null
+          dispatcher_id?: string | null
+          due_date?: string | null
+          factoring_company_id?: string | null
+          id?: string
+          internal_notes?: string | null
+          invoice_date?: string
+          invoice_number?: string | null
+          last_followup_at?: string | null
+          load_id?: string | null
+          notes?: string | null
+          paid_amount?: number
+          payment_method?: string | null
+          sent_at?: string | null
+          shipper_id?: string | null
+          status?: Database["public"]["Enums"]["customer_invoice_status"]
+          terms_days?: number
+          updated_at?: string
+          viewed_at?: string | null
+        }
+        Update: {
+          amount?: number
+          balance?: number | null
+          created_at?: string
+          created_by?: string | null
+          dispatcher_id?: string | null
+          due_date?: string | null
+          factoring_company_id?: string | null
+          id?: string
+          internal_notes?: string | null
+          invoice_date?: string
+          invoice_number?: string | null
+          last_followup_at?: string | null
+          load_id?: string | null
+          notes?: string | null
+          paid_amount?: number
+          payment_method?: string | null
+          sent_at?: string | null
+          shipper_id?: string | null
+          status?: Database["public"]["Enums"]["customer_invoice_status"]
+          terms_days?: number
+          updated_at?: string
+          viewed_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_invoices_factoring_company_id_fkey"
+            columns: ["factoring_company_id"]
+            isOneToOne: false
+            referencedRelation: "factoring_companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       drivers: {
         Row: {
           assigned_dispatcher_id: string
@@ -559,6 +746,48 @@ export type Database = {
           },
         ]
       }
+      factoring_companies: {
+        Row: {
+          address: string | null
+          contact_name: string | null
+          created_at: string
+          email: string | null
+          id: string
+          mc_number: string | null
+          name: string
+          notes: string | null
+          phone: string | null
+          remittance_email: string | null
+          updated_at: string
+        }
+        Insert: {
+          address?: string | null
+          contact_name?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          mc_number?: string | null
+          name: string
+          notes?: string | null
+          phone?: string | null
+          remittance_email?: string | null
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          contact_name?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          mc_number?: string | null
+          name?: string
+          notes?: string | null
+          phone?: string | null
+          remittance_email?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       finance_settings: {
         Row: {
           id: boolean
@@ -586,6 +815,135 @@ export type Database = {
           standard_factoring_rate?: number
           updated_at?: string
           updated_by?: string | null
+        }
+        Relationships: []
+      }
+      invoice_audit_log: {
+        Row: {
+          action: string
+          actor_user_id: string | null
+          created_at: string
+          field_changed: string | null
+          id: string
+          invoice_id: string
+          invoice_kind: Database["public"]["Enums"]["invoice_kind"]
+          new_value: string | null
+          old_value: string | null
+        }
+        Insert: {
+          action: string
+          actor_user_id?: string | null
+          created_at?: string
+          field_changed?: string | null
+          id?: string
+          invoice_id: string
+          invoice_kind: Database["public"]["Enums"]["invoice_kind"]
+          new_value?: string | null
+          old_value?: string | null
+        }
+        Update: {
+          action?: string
+          actor_user_id?: string | null
+          created_at?: string
+          field_changed?: string | null
+          id?: string
+          invoice_id?: string
+          invoice_kind?: Database["public"]["Enums"]["invoice_kind"]
+          new_value?: string | null
+          old_value?: string | null
+        }
+        Relationships: []
+      }
+      invoice_documents: {
+        Row: {
+          created_at: string
+          doc_type: string
+          file_name: string | null
+          file_path: string
+          id: string
+          invoice_id: string
+          invoice_kind: Database["public"]["Enums"]["invoice_kind"]
+          uploaded_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          doc_type: string
+          file_name?: string | null
+          file_path: string
+          id?: string
+          invoice_id: string
+          invoice_kind: Database["public"]["Enums"]["invoice_kind"]
+          uploaded_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          doc_type?: string
+          file_name?: string | null
+          file_path?: string
+          id?: string
+          invoice_id?: string
+          invoice_kind?: Database["public"]["Enums"]["invoice_kind"]
+          uploaded_by?: string | null
+        }
+        Relationships: []
+      }
+      invoice_notes: {
+        Row: {
+          author_user_id: string | null
+          body: string
+          created_at: string
+          id: string
+          invoice_id: string
+          invoice_kind: Database["public"]["Enums"]["invoice_kind"]
+          pinned: boolean
+        }
+        Insert: {
+          author_user_id?: string | null
+          body: string
+          created_at?: string
+          id?: string
+          invoice_id: string
+          invoice_kind: Database["public"]["Enums"]["invoice_kind"]
+          pinned?: boolean
+        }
+        Update: {
+          author_user_id?: string | null
+          body?: string
+          created_at?: string
+          id?: string
+          invoice_id?: string
+          invoice_kind?: Database["public"]["Enums"]["invoice_kind"]
+          pinned?: boolean
+        }
+        Relationships: []
+      }
+      invoice_reminders: {
+        Row: {
+          channel: string
+          id: string
+          invoice_id: string
+          invoice_kind: Database["public"]["Enums"]["invoice_kind"]
+          sent_at: string
+          sent_by: string | null
+          template: string | null
+        }
+        Insert: {
+          channel?: string
+          id?: string
+          invoice_id: string
+          invoice_kind: Database["public"]["Enums"]["invoice_kind"]
+          sent_at?: string
+          sent_by?: string | null
+          template?: string | null
+        }
+        Update: {
+          channel?: string
+          id?: string
+          invoice_id?: string
+          invoice_kind?: Database["public"]["Enums"]["invoice_kind"]
+          sent_at?: string
+          sent_by?: string | null
+          template?: string | null
         }
         Relationships: []
       }
@@ -1026,6 +1384,42 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      payment_history: {
+        Row: {
+          amount: number
+          id: string
+          invoice_id: string
+          invoice_kind: Database["public"]["Enums"]["invoice_kind"]
+          note: string | null
+          paid_at: string
+          payment_method: string | null
+          recorded_by: string | null
+          reference: string | null
+        }
+        Insert: {
+          amount?: number
+          id?: string
+          invoice_id: string
+          invoice_kind: Database["public"]["Enums"]["invoice_kind"]
+          note?: string | null
+          paid_at?: string
+          payment_method?: string | null
+          recorded_by?: string | null
+          reference?: string | null
+        }
+        Update: {
+          amount?: number
+          id?: string
+          invoice_id?: string
+          invoice_kind?: Database["public"]["Enums"]["invoice_kind"]
+          note?: string | null
+          paid_at?: string
+          payment_method?: string | null
+          recorded_by?: string | null
+          reference?: string | null
+        }
+        Relationships: []
       }
       profiles: {
         Row: {
@@ -1512,6 +1906,23 @@ export type Database = {
     Enums: {
       account_status: "active" | "suspended"
       app_role: "super_admin" | "dispatcher"
+      carrier_payment_status:
+        | "awaiting_docs"
+        | "invoice_received"
+        | "ready"
+        | "scheduled"
+        | "paid"
+        | "overdue"
+        | "on_hold"
+      customer_invoice_status:
+        | "draft"
+        | "sent"
+        | "viewed"
+        | "partial"
+        | "paid"
+        | "overdue"
+        | "collections"
+      invoice_kind: "customer" | "carrier"
       invoice_status: "pending" | "paid"
       load_document_type:
         | "rate_confirmation"
@@ -1668,6 +2079,25 @@ export const Constants = {
     Enums: {
       account_status: ["active", "suspended"],
       app_role: ["super_admin", "dispatcher"],
+      carrier_payment_status: [
+        "awaiting_docs",
+        "invoice_received",
+        "ready",
+        "scheduled",
+        "paid",
+        "overdue",
+        "on_hold",
+      ],
+      customer_invoice_status: [
+        "draft",
+        "sent",
+        "viewed",
+        "partial",
+        "paid",
+        "overdue",
+        "collections",
+      ],
+      invoice_kind: ["customer", "carrier"],
       invoice_status: ["pending", "paid"],
       load_document_type: [
         "rate_confirmation",
