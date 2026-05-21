@@ -356,7 +356,9 @@ function LoadDetailPage() {
   const shipperName = load.shippers?.name || load.customer_name || "—";
   const dispatcherName = profileMap.get(load.assigned_dispatcher_id) || "—";
   const bookedByName = load.booked_by_user_id ? profileMap.get(load.booked_by_user_id) || "—" : "—";
-  const currentStage = stageIndex(load.status);
+  const rateconSigned = (rateconSigQ.data?.length ?? 0) > 0;
+  const baseStage = stageIndex(load.status);
+  const currentStage = rateconSigned ? Math.max(baseStage, 1) : baseStage;
   const ar = customerInvoiceQ.data;
   const ap = carrierPaymentQ.data;
   const apAging = ap?.invoice_received_date || ap?.delivery_date ? daysBetween(ap.invoice_received_date || ap.delivery_date) : 0;
