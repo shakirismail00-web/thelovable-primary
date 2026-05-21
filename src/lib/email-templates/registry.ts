@@ -5,12 +5,13 @@ export interface TemplateEntry {
   subject: string | ((data: Record<string, any>) => string)
   displayName?: string
   previewData?: Record<string, any>
-  /** Fixed recipient — overrides caller-provided recipientEmail when set. */
   to?: string
 }
 
 import { template as rateConfirmation } from './rate-confirmation'
+import { template as rateConfirmationSigned } from './rate-confirmation-signed'
 
 export const TEMPLATES: Record<string, TemplateEntry> = {
   'rate-confirmation': rateConfirmation,
+  'rate-confirmation-signed': rateConfirmationSigned,
 }

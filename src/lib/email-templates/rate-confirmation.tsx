@@ -19,6 +19,7 @@ interface RateConfirmationEmailProps {
   dispatcherName?: string;
   message?: string;
   downloadUrl?: string;
+  signUrl?: string;
 }
 
 const RateConfirmationEmail = ({
@@ -35,6 +36,7 @@ const RateConfirmationEmail = ({
   dispatcherName,
   message,
   downloadUrl,
+  signUrl,
 }: RateConfirmationEmailProps) => (
   <Html lang="en" dir="ltr">
     <Head />
@@ -68,8 +70,20 @@ const RateConfirmationEmail = ({
           <Row label="Agreed Rate" value={rate} highlight />
         </Section>
 
+        {signUrl ? (
+          <Section style={{ textAlign: "center", margin: "28px 0 12px" }}>
+            <Button style={signBtn} href={signUrl}>
+              Sign &amp; Accept Rate Confirmation
+            </Button>
+            <Text style={small}>
+              Type your name to electronically sign. Your IP address and timestamp
+              will be recorded for legal binding under the ESIGN Act.
+            </Text>
+          </Section>
+        ) : null}
+
         {downloadUrl ? (
-          <Section style={{ textAlign: "center", margin: "28px 0" }}>
+          <Section style={{ textAlign: "center", margin: "8px 0 28px" }}>
             <Button style={btn} href={downloadUrl}>
               Download Rate Confirmation PDF
             </Button>
@@ -138,6 +152,7 @@ const rowLabel = { padding: "8px 0", color: "#6b6b70", fontSize: "12px", textTra
 const rowValue = { padding: "8px 0", color: "#0d0d0d", fontSize: "14px", fontWeight: 500 };
 const rowValueHighlight = { ...rowValue, color: "#0a7d3a", fontWeight: 700, fontSize: "15px" };
 const btn = { backgroundColor: "#0d0d0d", color: "#ffffff", padding: "12px 22px", borderRadius: "6px", textDecoration: "none", fontWeight: 600, fontSize: "14px" };
+const signBtn = { backgroundColor: "#0a7d3a", color: "#ffffff", padding: "14px 26px", borderRadius: "6px", textDecoration: "none", fontWeight: 700, fontSize: "15px" };
 const linkStyle = { color: "#2563eb", textDecoration: "underline" };
 const hr = { borderColor: "#e6e6ea", margin: "22px 0" };
 const footer = { fontSize: "12px", color: "#999", margin: "18px 0 0" };
