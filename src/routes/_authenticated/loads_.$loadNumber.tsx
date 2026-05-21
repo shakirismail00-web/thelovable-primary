@@ -718,6 +718,20 @@ function LoadDetailPage() {
           </CardContent>
         </Card>
       </div>
+
+      {user && (
+        <SendToCarrierDialog
+          open={sendDialogOpen}
+          onOpenChange={setSendDialogOpen}
+          load={load}
+          dispatcherName={dispatcherName}
+          userId={user.id}
+          onSent={() => {
+            qc.invalidateQueries({ queryKey: ["load-docs", loadId] });
+            qc.invalidateQueries({ queryKey: ["load-activity", loadId] });
+          }}
+        />
+      )}
     </div>
   );
 }
