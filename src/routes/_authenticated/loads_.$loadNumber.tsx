@@ -218,6 +218,7 @@ function LoadDetailPage() {
   const fileRef = useRef<HTMLInputElement>(null);
   const [dragOver, setDragOver] = useState(false);
   const [docType, setDocType] = useState<string>("rate_confirmation");
+  const [sendDialogOpen, setSendDialogOpen] = useState(false);
 
   const uploadDoc = useMutation({
     mutationFn: async (file: File) => {
