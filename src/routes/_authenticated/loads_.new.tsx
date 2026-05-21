@@ -180,13 +180,14 @@ function NewLoadPage() {
       num(form.dispatcher_commission) +
       num(form.lumper_fee) +
       num(form.other_expenses);
+    const effectiveRates = form.factoring_enabled ? rates : { ...rates, standardFactoringRate: 0 };
     return computeFinancials({
       grossRevenue: totalGross,
       carrierPay: num(form.carrier_pay),
       otherExpenses,
       quickPay: form.quick_pay,
       miles: num(form.total_miles),
-    }, rates);
+    }, effectiveRates);
   }, [form, rates]);
 
   const userCommission = (Number(form.dispatcher_commission) || 0) * (userCommissionPct / 100);
