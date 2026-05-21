@@ -1,7 +1,7 @@
 import { createFileRoute, redirect, Outlet, Link, useRouterState, useNavigate } from "@tanstack/react-router";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
-import { Truck, LayoutDashboard, Package, Users, Building2, FileText, LogOut, UserCog, Percent, Mail, Wallet, PackageCheck } from "lucide-react";
+import { Truck, LayoutDashboard, Package, Users, Building2, FileText, LogOut, UserCog, Percent, Mail, Wallet, PackageCheck, Settings as SettingsIcon } from "lucide-react";
 import { StellarshipMark } from "@/components/brand/StellarshipLogo";
 
 export const Route = createFileRoute("/_authenticated")({
