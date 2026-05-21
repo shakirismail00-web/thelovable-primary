@@ -1,67 +1,89 @@
-# Professional Create Load Workflow — Build Plan
+## Carrier Management Module
 
-This is a large scope. I'll ship it in 3 phases so you can review between each. Each phase is independently usable.
+This is a large module. I'll build it in one cohesive pass: database first, then list page, then multi-tab profile page, all wired to existing dark theme + RBAC (super_admin = full edit, dispatcher = read-only).
 
-## Phase 1 — Schema + Full-Page Multi-Tab Create Load (core)
+### 1. Database (migration)
 
-**Database migration** — extend existing tables (additive, non-breaking):
+Extend existing `carriers` table with new columns, and add supporting tables. All tables get RLS: SELECT for all authenticated, INSERT/UPDATE/DELETE for `is_super_admin(auth.uid())` only.
 
-`loads` — add:
-- `booked_by_user_id`, `created_by_user_id`, `last_updated_by_user_id` (uuid)
-- `updated_at` (timestamptz, with trigger)
-- `pickup_time`, `delivery_time` (timestamptz)
-- `total_miles`, `weight_lbs`, `piece_count`, `pallet_count`, `load_value` (numeric)
-- `commodity`, `truck_type` (enum: dry_van, reefer, flatbed, step_deck, power_only, hotshot, box_truck), `equipment_notes`, `internal_notes`, `driver_instructions`
-- `pickup_address`, `pickup_instructions`, `pickup_appointment_type`
-- `delivery_address`, `delivery_instructions`, `delivery_appointment_type`, `receiver_company`, `receiver_contact`, `receiver_phone`
-- `temperature_controlled` (bool), `hazmat` (bool), `hazmat_class`, `dimensions`, `freight_class`, `special_handling`
-- `dispatcher_commission`, `factoring_fee`, `lumper_fee`, `detention`, `layover` (numeric)
-- `quick_pay` (bool), `quick_pay_fee`, `payment_status`, `invoice_status`
-- Extend `load_status` enum: add `booked`, `tonu`
+**Extend `carriers`:**
+- `legal_name`, `dba_name`, `ein_number`, `website`, `years_in_business` (int)
+- `safety_rating` (text: satisfactory/conditional/unsatisfactory/none)
+- `dispatch_email`, `factoring_enabled` (bool), `is_favorite` (bool)
+- `internal_notes`, `blacklisted` (bool), `blacklist_reason`
+- `fraud_risk` (text: low/medium/high), `last_used_at` (timestamptz)
 
-`shippers` — add: `mc_number`, `billing_address`, `payment_terms`, `credit_score`, `pickup_address`, `appointment_type`
+**New tables (all `carrier_id uuid` FK + standard timestamps):**
+- `carrier_contacts` — role, name, phone, ext, email
+- `carrier_documents` — type, file_path, file_name, expires_at, uploaded_by, uploaded_at
+- `carrier_insurance` — provider, agent_name, agent_phone, policy_number, coverage_type (cargo/liability), coverage_amount, expires_at
+- `carrier_trucks` — truck_number, plate, vin, truck_type, trailer_type, max_weight, driver_name, active
+- `carrier_accounting` (1:1) — factoring_company, factoring_email, factoring_phone, quick_pay_eligible, payment_terms, ach_routing, ach_account, bank_name, remittance_email, credit_limit, notes
+- `carrier_comments` — body, author_user_id, sentiment (positive/negative/neutral), tag, pinned, attachment_path
+- `carrier_compliance_logs` — check_type, status, note, checked_by, checked_at
+- `carrier_audit_log` — actor_user_id, action, field_changed, old_value, new_value, created_at (trigger-populated on carriers updates)
 
-`carriers` — add: `insurance_expiry` (date), `compliance_status`, `carrier_phone`
+Drivers already exist in `drivers` table linked by `carrier_id` — reuse it.
+Business history derived from existing `loads` table (no new table needed).
 
-`drivers` — add: `truck_number`, `trailer_number`, `current_location`
+**Storage:** reuse existing private `load-documents` bucket OR create new `carrier-documents` bucket. I'll create `carrier-documents` (private) with super-admin-only write, all-authenticated read.
 
-**New tables:**
-- `load_documents` — `load_id`, `type` (rate_con, pod, carrier_packet, invoice, insurance, lumper, bol, other), `file_path`, `uploaded_by`, `uploaded_at`. RLS scoped via load's `assigned_dispatcher_id` + super_admin.
-- `load_activity_log` — `load_id`, `actor_user_id`, `action`, `field_changed`, `old_value`, `new_value`, `created_at`. Insert-only RLS.
+### 2. Permissions
 
-**Trigger:** auto-update `updated_at` + auto-insert audit row on UPDATE.
+Use existing `useAuth().isSuperAdmin` everywhere. All mutating buttons/forms render only if super admin. Server still enforces via RLS.
 
-**Storage bucket:** `load-documents` (private) + RLS.
+### 3. List page (`/carriers`)
 
-**Full-page Create Load** (`/loads/new` route, replaces the small dialog):
-- 7 tabs: Load Details · Shipper · Receiver · Carrier · Driver · Equipment/Freight · Financial
-- Searchable Command-style dropdowns (`cmdk`) for shipper/carrier/driver — auto-fill linked fields
-- Auto-generated load number (e.g. `LD-{timestamp}`)
-- Real-time RPM + Net Profit + Margin% calculation
-- Sticky header with Save/Cancel + tab nav
-- Form-level validation (Zod) with field-level errors
-- Autosave to `localStorage` as draft
+Replace existing minimal table with:
+- Search input (name/MC/DOT/phone/email)
+- Filter chips: All / Approved / Pending / Blacklisted / Expired Insurance / Factoring / High Performing
+- Sort dropdown (name, last used, total revenue, loads)
+- Columns per spec, with status/insurance/factoring badges
+- Computed columns (total_loads, total_revenue, last_used) via a single aggregated query from `loads`
+- Pagination (20/page)
+- Row click → `/carriers/$carrierId`
+- Super admin: "Add carrier" button (opens dialog → routes to new detail page or inline)
 
-## Phase 2 — Rate Confirmation PDF + Documents
+### 4. Detail page (`/carriers/$carrierId`)
 
-- Print-friendly route `/loads/$id/rate-confirmation` rendered with company logo, all load + carrier + shipper fields, terms, signature lines
-- Print button → `window.print()` with print CSS
-- Download PDF button → `html2pdf.js` (client-side, no server dep)
-- Email button → opens mail client with prefilled subject/body (server email via SMTP requires secret, out of scope unless you add Resend)
-- Documents tab on load detail page with drag-drop uploads to `load-documents` bucket, type tagging, list/download/delete
+New file `src/routes/_authenticated/carriers_.$carrierId.tsx`. Sticky header (name, MC, status badges, quick call/email buttons, favorite star, super-admin actions: Edit/Blacklist/Delete). Tabs using shadcn `Tabs`:
 
-## Phase 3 — Audit log UI + Booked By + Load Detail page
+1. General — editable form (super admin), readonly grid (dispatcher)
+2. Contacts — list + add/edit/delete dialog
+3. Documents — upload (drag/drop), list with expiry badges, view/download via signed URL
+4. Insurance — multiple policies, expiry warnings, status badge
+5. Trucks — list + add/edit/delete
+6. Drivers — reuse `drivers` table filtered by carrier_id
+7. Accounting — single record edit form (super admin only sees sensitive bank fields)
+8. Business History — stats cards + monthly revenue chart (recharts, already installed) computed from loads
+9. Comments — feed with sentiment tags, pin (super admin), file attachment, mention-style plain text
+10. Compliance — checklist (FMCSA, insurance verified, watchlist, fraud flag) + log
 
-- Load Detail page `/loads/$id` with all sections collapsed in cards
-- "Booked By" column + dispatcher avatar on load board
-- Activity log timeline component fed from `load_activity_log`
-- Super Admin filters: by dispatcher, by status, date range
-- Export current view to CSV (already exists; extend)
+### 5. Audit trail
 
-## Notes / non-changes
+Postgres trigger on `carriers` UPDATE writes to `carrier_audit_log` (similar pattern to existing `loads_audit_trigger`). Shown as a sub-section on General or Compliance tab.
 
-- Access control already enforced by existing RLS (dispatchers see own; super admin sees all; shippers/carriers admin-only writes). No policy changes needed beyond new tables.
-- "Last updated by" / audit log requires every UPDATE to go through a trigger that reads `auth.uid()` — works because dispatchers use anon-key client with their JWT.
-- KPI dashboard already exists from earlier turns; Phase 3 will add the dispatcher leaderboard refinements if not already present.
+### 6. UI details
 
-**Starting with Phase 1 once you approve.** Reply "go" to proceed, or tell me to adjust scope/order.
+- Match existing dark theme via semantic tokens (`bg-muted/30`, `text-muted-foreground`, `StatusPill`)
+- Icons: lucide (Truck, Shield, FileText, Users, DollarSign, BarChart3, MessageSquare, ShieldCheck)
+- Skeletons during load, empty states per tab
+- Confirmation `AlertDialog` for destructive actions
+- Insurance expiry: red if past, amber if <30 days, green otherwise
+
+### 7. Files to create/edit
+
+- `supabase/migrations/...` — schema + RLS + storage bucket + audit trigger
+- `src/routes/_authenticated/carriers.tsx` — rewrite list
+- `src/routes/_authenticated/carriers_.$carrierId.tsx` — new detail page
+- `src/components/carriers/*` — small tab components (General, Contacts, Documents, Insurance, Trucks, Drivers, Accounting, History, Comments, Compliance) to keep file sizes reasonable
+- `src/lib/carriers.ts` — shared query helpers (carrier stats from loads)
+
+### Notes / trade-offs
+
+- "Mention drivers in comments" rendered as simple `@driver-name` text autocomplete (not full rich-text mentions) to keep scope tight
+- "Expiration reminder notifications" implemented as in-app badges on list/dashboard; email notifications skipped (no email infra wired)
+- Business history charts: monthly revenue bar chart + summary cards; advanced lane analytics shown as top-5 list
+- Existing carrier rows will get sensible defaults for new columns
+
+Approve and I'll execute the migration + build all the screens.

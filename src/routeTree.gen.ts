@@ -21,6 +21,7 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedCarriersRouteImport } from './routes/_authenticated/carriers'
 import { Route as AuthenticatedLoadsNewRouteImport } from './routes/_authenticated/loads_.new'
 import { Route as AuthenticatedLoadsLoadNumberRouteImport } from './routes/_authenticated/loads_.$loadNumber'
+import { Route as AuthenticatedCarriersCarrierIdRouteImport } from './routes/_authenticated/carriers_.$carrierId'
 import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin/users'
 import { Route as AuthenticatedAdminFinanceRouteImport } from './routes/_authenticated/admin/finance'
 
@@ -84,6 +85,12 @@ const AuthenticatedLoadsLoadNumberRoute =
     path: '/loads/$loadNumber',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedCarriersCarrierIdRoute =
+  AuthenticatedCarriersCarrierIdRouteImport.update({
+    id: '/carriers_/$carrierId',
+    path: '/carriers/$carrierId',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedAdminUsersRoute = AuthenticatedAdminUsersRouteImport.update({
   id: '/admin/users',
   path: '/admin/users',
@@ -108,6 +115,7 @@ export interface FileRoutesByFullPath {
   '/shippers': typeof AuthenticatedShippersRoute
   '/admin/finance': typeof AuthenticatedAdminFinanceRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
+  '/carriers/$carrierId': typeof AuthenticatedCarriersCarrierIdRoute
   '/loads/$loadNumber': typeof AuthenticatedLoadsLoadNumberRoute
   '/loads/new': typeof AuthenticatedLoadsNewRoute
 }
@@ -123,6 +131,7 @@ export interface FileRoutesByTo {
   '/shippers': typeof AuthenticatedShippersRoute
   '/admin/finance': typeof AuthenticatedAdminFinanceRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
+  '/carriers/$carrierId': typeof AuthenticatedCarriersCarrierIdRoute
   '/loads/$loadNumber': typeof AuthenticatedLoadsLoadNumberRoute
   '/loads/new': typeof AuthenticatedLoadsNewRoute
 }
@@ -140,6 +149,7 @@ export interface FileRoutesById {
   '/_authenticated/shippers': typeof AuthenticatedShippersRoute
   '/_authenticated/admin/finance': typeof AuthenticatedAdminFinanceRoute
   '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
+  '/_authenticated/carriers_/$carrierId': typeof AuthenticatedCarriersCarrierIdRoute
   '/_authenticated/loads_/$loadNumber': typeof AuthenticatedLoadsLoadNumberRoute
   '/_authenticated/loads_/new': typeof AuthenticatedLoadsNewRoute
 }
@@ -157,6 +167,7 @@ export interface FileRouteTypes {
     | '/shippers'
     | '/admin/finance'
     | '/admin/users'
+    | '/carriers/$carrierId'
     | '/loads/$loadNumber'
     | '/loads/new'
   fileRoutesByTo: FileRoutesByTo
@@ -172,6 +183,7 @@ export interface FileRouteTypes {
     | '/shippers'
     | '/admin/finance'
     | '/admin/users'
+    | '/carriers/$carrierId'
     | '/loads/$loadNumber'
     | '/loads/new'
   id:
@@ -188,6 +200,7 @@ export interface FileRouteTypes {
     | '/_authenticated/shippers'
     | '/_authenticated/admin/finance'
     | '/_authenticated/admin/users'
+    | '/_authenticated/carriers_/$carrierId'
     | '/_authenticated/loads_/$loadNumber'
     | '/_authenticated/loads_/new'
   fileRoutesById: FileRoutesById
@@ -285,6 +298,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedLoadsLoadNumberRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/carriers_/$carrierId': {
+      id: '/_authenticated/carriers_/$carrierId'
+      path: '/carriers/$carrierId'
+      fullPath: '/carriers/$carrierId'
+      preLoaderRoute: typeof AuthenticatedCarriersCarrierIdRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/admin/users': {
       id: '/_authenticated/admin/users'
       path: '/admin/users'
@@ -311,6 +331,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedShippersRoute: typeof AuthenticatedShippersRoute
   AuthenticatedAdminFinanceRoute: typeof AuthenticatedAdminFinanceRoute
   AuthenticatedAdminUsersRoute: typeof AuthenticatedAdminUsersRoute
+  AuthenticatedCarriersCarrierIdRoute: typeof AuthenticatedCarriersCarrierIdRoute
   AuthenticatedLoadsLoadNumberRoute: typeof AuthenticatedLoadsLoadNumberRoute
   AuthenticatedLoadsNewRoute: typeof AuthenticatedLoadsNewRoute
 }
@@ -324,6 +345,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedShippersRoute: AuthenticatedShippersRoute,
   AuthenticatedAdminFinanceRoute: AuthenticatedAdminFinanceRoute,
   AuthenticatedAdminUsersRoute: AuthenticatedAdminUsersRoute,
+  AuthenticatedCarriersCarrierIdRoute: AuthenticatedCarriersCarrierIdRoute,
   AuthenticatedLoadsLoadNumberRoute: AuthenticatedLoadsLoadNumberRoute,
   AuthenticatedLoadsNewRoute: AuthenticatedLoadsNewRoute,
 }
@@ -341,13 +363,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
