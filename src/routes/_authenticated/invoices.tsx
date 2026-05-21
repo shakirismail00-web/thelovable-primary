@@ -486,243 +486,24 @@ function AgingCard({ title, rows }: { title: string; rows: { bucket: string; cou
 }
 
 // =====================================================================
-// New invoice dialog (super admin)
+// Load-driven sync controls (super admin)
 // =====================================================================
 
-function NewInvoiceButton({ onCreated }: { onCreated: () => void }) {
-  const [open, setOpen] = useState(false);
-  const [search, setSearch] = useState("");
-  const [kind, setKind] = useState<"customer" | "carrier">("customer");
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const navigate = useNavigate();
-
-  const loadsQ = useQuery({
-    queryKey: ["loads-picker"],
-    enabled: open,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("loads")
-        .select(
-          "id, load_number, status, origin, destination, pickup_date, delivery_date, gross_revenue, carrier_pay, other_expenses, quick_pay, shipper_id, carrier_id, shippers(name), carriers(name, mc_number)"
-        )
-        .order("created_at", { ascending: false })
-        .limit(500);
-      if (error) throw error;
-      return data ?? [];
-    },
-  });
-
-  const linkedQ = useQuery({
-    queryKey: ["linked-financials", selectedId, kind],
-    enabled: !!selectedId,
-    queryFn: async () => {
-      if (!selectedId) return null;
-      const table = kind === "customer" ? "customer_invoices" : "carrier_payments";
-      const { data } = await supabase.from(table).select("id").eq("load_id", selectedId).maybeSingle();
-      return data;
-    },
-  });
-
-  type LoadPick = NonNullable<typeof loadsQ.data>[number];
-
-  const filtered = useMemo(() => {
-    const list: LoadPick[] = loadsQ.data ?? [];
-    const q = search.trim().toLowerCase();
-    const base = kind === "customer"
-      ? list.filter((l) => !!l.shipper_id && Number(l.gross_revenue ?? 0) > 0)
-      : list.filter((l) => !!l.carrier_id && Number(l.carrier_pay ?? 0) > 0);
-    if (!q) return base.slice(0, 50);
-    return base.filter((l) => {
-      const ship = l.shippers?.name ?? "";
-      const carr = l.carriers?.name ?? "";
-      const mc = l.carriers?.mc_number ?? "";
-      return `${l.load_number} ${ship} ${carr} ${mc} ${l.origin ?? ""} ${l.destination ?? ""}`
-        .toLowerCase()
-        .includes(q);
-    }).slice(0, 50);
-  }, [loadsQ.data, search, kind]);
-
-  const selected: LoadPick | null = useMemo(
-    () => (loadsQ.data ?? []).find((l) => l.id === selectedId) ?? null,
-    [loadsQ.data, selectedId]
-  );
-
-  const previewAmount = selected
-    ? kind === "customer" ? Number(selected.gross_revenue ?? 0) : Number(selected.carrier_pay ?? 0)
-    : 0;
-  const previewDue = (() => {
-    const base = kind === "customer"
-      ? new Date()
-      : selected?.delivery_date ? new Date(selected.delivery_date) : new Date();
-    return new Date(base.getTime() + 30 * 86400000);
-  })();
-  const margin = selected
-    ? Number(selected.gross_revenue ?? 0) - Number(selected.carrier_pay ?? 0) - Number(selected.other_expenses ?? 0)
-    : 0;
-  const marginPct = selected && Number(selected.gross_revenue ?? 0) > 0
-    ? (margin / Number(selected.gross_revenue)) * 100
-    : 0;
-
-  const create = useMutation({
-    mutationFn: async () => {
-      if (!selectedId) throw new Error("Select a load first");
-      if (linkedQ.data?.id) throw new Error("This load already has a " + (kind === "customer" ? "customer invoice" : "carrier bill"));
-      const row = kind === "customer"
-        ? await createCustomerInvoiceFromLoad(selectedId)
-        : await createCarrierPaymentFromLoad(selectedId);
-      return { kind, id: row.id };
-    },
-    onSuccess: ({ kind, id }) => {
-      toast.success("Generated from load");
-      setOpen(false); setSelectedId(null); setSearch("");
-      onCreated();
-      if (kind === "customer") navigate({ to: "/invoices/customer/$invoiceId", params: { invoiceId: id } });
-      else navigate({ to: "/invoices/carrier/$paymentId", params: { paymentId: id } });
+function RegenerateAccountingButton({ onSynced }: { onSynced: () => void }) {
+  const sync = useMutation({
+    mutationFn: regenerateAllLoadAccounting,
+    onSuccess: ({ count }) => {
+      toast.success(`Synced accounting for ${count} loads`);
+      onSynced();
     },
     onError: (e: Error) => toast.error(e.message),
   });
 
-  const reset = () => { setOpen(false); setSelectedId(null); setSearch(""); };
-
   return (
-    <>
-      <Button size="sm" onClick={() => setOpen(true)}><Plus className="h-4 w-4 mr-2" />New</Button>
-      {open && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" onClick={reset}>
-          <Card className="w-full max-w-4xl p-0 overflow-hidden" onClick={(e) => e.stopPropagation()}>
-            <div className="p-5 border-b border-border">
-              <div className="text-base font-semibold">Generate from load</div>
-              <div className="text-xs text-muted-foreground">
-                Loads are the source of truth — amounts, dates, parties and docs pull automatically.
-              </div>
-              <div className="flex gap-2 mt-3">
-                <Button size="sm" variant={kind === "customer" ? "default" : "outline"} onClick={() => { setKind("customer"); setSelectedId(null); }}>
-                  Customer invoice (AR)
-                </Button>
-                <Button size="sm" variant={kind === "carrier" ? "default" : "outline"} onClick={() => { setKind("carrier"); setSelectedId(null); }}>
-                  Carrier bill (AP)
-                </Button>
-              </div>
-            </div>
-
-            <div className="grid md:grid-cols-2 gap-0">
-              <div className="border-r border-border">
-                <div className="p-3 border-b border-border">
-                  <Input
-                    autoFocus
-                    placeholder="Search load #, shipper, carrier, MC, city…"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                  />
-                </div>
-                <div className="max-h-[420px] overflow-y-auto">
-                  {loadsQ.isLoading && (
-                    <div className="p-6 text-center text-xs text-muted-foreground">Loading loads…</div>
-                  )}
-                  {!loadsQ.isLoading && filtered.length === 0 && (
-                    <div className="p-6 text-center text-xs text-muted-foreground">
-                      No matching loads with {kind === "customer" ? "a shipper and revenue" : "a carrier and pay"}.
-                    </div>
-                  )}
-                  {filtered.map((l) => {
-                    const isSel = l.id === selectedId;
-                    const party = kind === "customer" ? l.shippers?.name : l.carriers?.name;
-                    const amt = kind === "customer" ? Number(l.gross_revenue ?? 0) : Number(l.carrier_pay ?? 0);
-                    return (
-                      <button
-                        type="button"
-                        key={l.id}
-                        onClick={() => setSelectedId(l.id)}
-                        className={`w-full text-left px-3 py-2 border-b border-border/60 hover:bg-muted/40 ${isSel ? "bg-primary/10" : ""}`}
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-medium text-sm">{l.load_number}</span>
-                          <span className="text-xs tabular-nums">{fmtUSD(amt)}</span>
-                        </div>
-                        <div className="text-xs text-muted-foreground truncate">{party ?? "—"}</div>
-                        <div className="text-[11px] text-muted-foreground truncate">
-                          {l.origin ?? "—"} → {l.destination ?? "—"}
-                          {l.delivery_date ? ` · del ${new Date(l.delivery_date).toLocaleDateString()}` : ""}
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="p-5 space-y-3">
-                {!selected ? (
-                  <div className="h-full min-h-[300px] flex items-center justify-center text-sm text-muted-foreground text-center">
-                    Select a load to preview the {kind === "customer" ? "invoice" : "bill"}.
-                  </div>
-                ) : (
-                  <>
-                    <div>
-                      <div className="text-xs uppercase tracking-wider text-muted-foreground">Preview</div>
-                      <div className="text-lg font-semibold mt-1">Load {selected.load_number}</div>
-                      <div className="text-xs text-muted-foreground">
-                        Status: <span className="capitalize">{selected.status.replace("_", " ")}</span>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-3 text-sm">
-                      <PreviewRow label={kind === "customer" ? "Shipper" : "Carrier"} value={(kind === "customer" ? selected.shippers?.name : selected.carriers?.name) ?? "—"} />
-                      {kind === "carrier" && <PreviewRow label="MC #" value={selected.carriers?.mc_number ?? "—"} />}
-                      <PreviewRow label="Origin" value={selected.origin ?? "—"} />
-                      <PreviewRow label="Destination" value={selected.destination ?? "—"} />
-                      <PreviewRow label="Pickup" value={selected.pickup_date ? new Date(selected.pickup_date).toLocaleDateString() : "—"} />
-                      <PreviewRow label="Delivery" value={selected.delivery_date ? new Date(selected.delivery_date).toLocaleDateString() : "—"} />
-                    </div>
-
-                    <div className="rounded-md border border-border p-3 space-y-1.5 bg-muted/20">
-                      <PreviewRow label="Amount" value={fmtUSD(previewAmount)} strong />
-                      <PreviewRow label="Terms" value="NET 30" />
-                      <PreviewRow label="Due date" value={previewDue.toLocaleDateString()} />
-                      {kind === "carrier" && selected.quick_pay && <PreviewRow label="Quick pay" value="Enabled" />}
-                    </div>
-
-                    <div className="rounded-md border border-border p-3 space-y-1.5">
-                      <div className="text-xs uppercase tracking-wider text-muted-foreground">Load margin</div>
-                      <PreviewRow label="Revenue" value={fmtUSD(Number(selected.gross_revenue ?? 0))} />
-                      <PreviewRow label="Carrier cost" value={fmtUSD(Number(selected.carrier_pay ?? 0))} />
-                      <PreviewRow label="Gross margin" value={`${fmtUSD(margin)} (${marginPct.toFixed(1)}%)`} strong />
-                    </div>
-
-                    {linkedQ.data?.id && (
-                      <div className="text-xs text-warning flex items-center gap-1">
-                        <AlertTriangle className="h-3 w-3" />
-                        This load already has a {kind === "customer" ? "customer invoice" : "carrier bill"} linked.
-                      </div>
-                    )}
-                  </>
-                )}
-              </div>
-            </div>
-
-            <div className="flex justify-between items-center p-4 border-t border-border bg-muted/20">
-              <div className="text-xs text-muted-foreground">
-                Need to change rates? Edit the load — financials sync automatically.
-              </div>
-              <div className="flex gap-2">
-                <Button variant="outline" size="sm" onClick={reset}>Cancel</Button>
-                <Button size="sm" onClick={() => create.mutate()} disabled={!selectedId || !!linkedQ.data?.id || create.isPending}>
-                  {create.isPending ? "Generating…" : `Generate ${kind === "customer" ? "invoice" : "bill"}`}
-                </Button>
-              </div>
-            </div>
-          </Card>
-        </div>
-      )}
-    </>
-  );
-}
-
-function PreviewRow({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
-  return (
-    <div className="flex justify-between gap-3 text-sm">
-      <span className="text-muted-foreground">{label}</span>
-      <span className={`tabular-nums text-right ${strong ? "font-semibold" : ""}`}>{value}</span>
-    </div>
+    <Button variant="outline" size="sm" onClick={() => sync.mutate()} disabled={sync.isPending}>
+      <RefreshCw className={`h-4 w-4 mr-2 ${sync.isPending ? "animate-spin" : ""}`} />
+      {sync.isPending ? "Syncing…" : "Regenerate"}
+    </Button>
   );
 }
 
@@ -748,5 +529,3 @@ function apToCsv(r: ApRow) {
   };
 }
 
-// silence unused
-void FileText;
