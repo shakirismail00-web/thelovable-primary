@@ -206,10 +206,10 @@ html.theme-cyan {
     position: relative;
     background-color: #050505;
     background-image:
-      /* Ambient amber glows */
-      radial-gradient(900px 600px at 12% -10%, rgba(245, 166, 35, 0.10), transparent 60%),
-      radial-gradient(800px 500px at 110% 110%, rgba(255, 140, 66, 0.07), transparent 65%),
-      radial-gradient(500px 400px at 50% 40%, rgba(245, 166, 35, 0.04), transparent 70%),
+      /* Ambient theme glows */
+      radial-gradient(900px 600px at 12% -10%, var(--theme-glow-1), transparent 60%),
+      radial-gradient(800px 500px at 110% 110%, var(--theme-glow-2), transparent 65%),
+      radial-gradient(500px 400px at 50% 40%, var(--theme-glow-3), transparent 70%),
       /* Topographic grid */
       linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
       linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
