@@ -10,7 +10,9 @@ import { StatusPill } from "@/components/StatusPill";
 import { fmtUSD } from "@/lib/format";
 import { computeFinancials } from "@/lib/finance";
 import { useFinanceRates } from "@/hooks/use-finance-settings";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, Search, X } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/loads")({
