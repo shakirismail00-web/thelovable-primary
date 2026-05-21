@@ -1914,6 +1914,7 @@ export type Database = {
         | "paid"
         | "overdue"
         | "on_hold"
+        | "ready_for_payment"
       customer_invoice_status:
         | "draft"
         | "sent"
@@ -1922,6 +1923,7 @@ export type Database = {
         | "paid"
         | "overdue"
         | "collections"
+        | "ready"
       invoice_kind: "customer" | "carrier"
       invoice_status: "pending" | "paid"
       load_document_type:
@@ -2087,6 +2089,7 @@ export const Constants = {
         "paid",
         "overdue",
         "on_hold",
+        "ready_for_payment",
       ],
       customer_invoice_status: [
         "draft",
@@ -2096,6 +2099,7 @@ export const Constants = {
         "paid",
         "overdue",
         "collections",
+        "ready",
       ],
       invoice_kind: ["customer", "carrier"],
       invoice_status: ["pending", "paid"],
