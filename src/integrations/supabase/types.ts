@@ -1622,6 +1622,69 @@ export type Database = {
         }
         Relationships: []
       }
+      ratecon_signatures: {
+        Row: {
+          assigned_dispatcher_id: string
+          carrier_copy_sent_at: string | null
+          carrier_id: string | null
+          created_at: string
+          created_by: string | null
+          dispatcher_copy_sent_at: string | null
+          expires_at: string
+          id: string
+          load_id: string
+          original_pdf_path: string | null
+          recipient_email: string
+          signed_at: string | null
+          signed_pdf_path: string | null
+          signer_email: string | null
+          signer_ip: string | null
+          signer_name: string | null
+          signer_user_agent: string | null
+          token: string
+        }
+        Insert: {
+          assigned_dispatcher_id: string
+          carrier_copy_sent_at?: string | null
+          carrier_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          dispatcher_copy_sent_at?: string | null
+          expires_at?: string
+          id?: string
+          load_id: string
+          original_pdf_path?: string | null
+          recipient_email: string
+          signed_at?: string | null
+          signed_pdf_path?: string | null
+          signer_email?: string | null
+          signer_ip?: string | null
+          signer_name?: string | null
+          signer_user_agent?: string | null
+          token: string
+        }
+        Update: {
+          assigned_dispatcher_id?: string
+          carrier_copy_sent_at?: string | null
+          carrier_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          dispatcher_copy_sent_at?: string | null
+          expires_at?: string
+          id?: string
+          load_id?: string
+          original_pdf_path?: string | null
+          recipient_email?: string
+          signed_at?: string | null
+          signed_pdf_path?: string | null
+          signer_email?: string | null
+          signer_ip?: string | null
+          signer_name?: string | null
+          signer_user_agent?: string | null
+          token?: string
+        }
+        Relationships: []
+      }
       shipper_audit_log: {
         Row: {
           action: string
