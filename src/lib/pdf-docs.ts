@@ -106,7 +106,16 @@ function signatureBlocks(doc: jsPDF, startY: number, labels: string[]) {
   });
 }
 
-export function generateRateCon(load: LoadLike, dispatcherName: string): jsPDF {
+export interface RateConSignature {
+  id: string;
+  name: string;
+  ip: string;
+  userAgent?: string;
+  signedAt: string;
+  timezone?: string;
+}
+
+export function generateRateCon(load: LoadLike, dispatcherName: string, signature?: RateConSignature): jsPDF {
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   header(doc, "RATE CONFIRMATION", `Load #${load.load_number}`);
 
