@@ -38,19 +38,6 @@ const RateConfirmationEmail = ({
   downloadUrl,
   signUrl,
 }: RateConfirmationEmailProps) => (
-  loadNumber,
-  origin,
-  destination,
-  pickupDate,
-  deliveryDate,
-  rate,
-  equipment,
-  commodity,
-  weight,
-  dispatcherName,
-  message,
-  downloadUrl,
-}: RateConfirmationEmailProps) => (
   <Html lang="en" dir="ltr">
     <Head />
     <Preview>{`Rate Confirmation — Load ${loadNumber ?? ""}`.trim()}</Preview>
