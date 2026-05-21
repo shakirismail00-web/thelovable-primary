@@ -8,6 +8,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import {
   Truck, ArrowRight, Radar, Route as RouteIcon, BarChart3, Sparkles, ShieldCheck, Mail, Lock,
 } from "lucide-react";
+import { StellarshipMark } from "@/components/brand/StellarshipLogo";
 import { toast } from "sonner";
 
 type Search = { redirect?: string };
