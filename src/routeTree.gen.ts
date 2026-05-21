@@ -25,6 +25,7 @@ import { Route as AuthenticatedLoadsLoadNumberRouteImport } from './routes/_auth
 import { Route as AuthenticatedCarriersCarrierIdRouteImport } from './routes/_authenticated/carriers_.$carrierId'
 import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin/users'
 import { Route as AuthenticatedAdminFinanceRouteImport } from './routes/_authenticated/admin/finance'
+import { Route as AuthenticatedInvoicesCustomerInvoiceIdRouteImport } from './routes/_authenticated/invoices_.customer.$invoiceId'
 
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
@@ -109,6 +110,12 @@ const AuthenticatedAdminFinanceRoute =
     path: '/admin/finance',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedInvoicesCustomerInvoiceIdRoute =
+  AuthenticatedInvoicesCustomerInvoiceIdRouteImport.update({
+    id: '/invoices_/customer/$invoiceId',
+    path: '/invoices/customer/$invoiceId',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -126,6 +133,7 @@ export interface FileRoutesByFullPath {
   '/loads/$loadNumber': typeof AuthenticatedLoadsLoadNumberRoute
   '/loads/new': typeof AuthenticatedLoadsNewRoute
   '/shippers/$shipperId': typeof AuthenticatedShippersShipperIdRoute
+  '/invoices/customer/$invoiceId': typeof AuthenticatedInvoicesCustomerInvoiceIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -143,6 +151,7 @@ export interface FileRoutesByTo {
   '/loads/$loadNumber': typeof AuthenticatedLoadsLoadNumberRoute
   '/loads/new': typeof AuthenticatedLoadsNewRoute
   '/shippers/$shipperId': typeof AuthenticatedShippersShipperIdRoute
+  '/invoices/customer/$invoiceId': typeof AuthenticatedInvoicesCustomerInvoiceIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -162,6 +171,7 @@ export interface FileRoutesById {
   '/_authenticated/loads_/$loadNumber': typeof AuthenticatedLoadsLoadNumberRoute
   '/_authenticated/loads_/new': typeof AuthenticatedLoadsNewRoute
   '/_authenticated/shippers_/$shipperId': typeof AuthenticatedShippersShipperIdRoute
+  '/_authenticated/invoices_/customer/$invoiceId': typeof AuthenticatedInvoicesCustomerInvoiceIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -181,6 +191,7 @@ export interface FileRouteTypes {
     | '/loads/$loadNumber'
     | '/loads/new'
     | '/shippers/$shipperId'
+    | '/invoices/customer/$invoiceId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -198,6 +209,7 @@ export interface FileRouteTypes {
     | '/loads/$loadNumber'
     | '/loads/new'
     | '/shippers/$shipperId'
+    | '/invoices/customer/$invoiceId'
   id:
     | '__root__'
     | '/'
@@ -216,6 +228,7 @@ export interface FileRouteTypes {
     | '/_authenticated/loads_/$loadNumber'
     | '/_authenticated/loads_/new'
     | '/_authenticated/shippers_/$shipperId'
+    | '/_authenticated/invoices_/customer/$invoiceId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -339,6 +352,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminFinanceRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/invoices_/customer/$invoiceId': {
+      id: '/_authenticated/invoices_/customer/$invoiceId'
+      path: '/invoices/customer/$invoiceId'
+      fullPath: '/invoices/customer/$invoiceId'
+      preLoaderRoute: typeof AuthenticatedInvoicesCustomerInvoiceIdRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
   }
 }
 
@@ -355,6 +375,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedLoadsLoadNumberRoute: typeof AuthenticatedLoadsLoadNumberRoute
   AuthenticatedLoadsNewRoute: typeof AuthenticatedLoadsNewRoute
   AuthenticatedShippersShipperIdRoute: typeof AuthenticatedShippersShipperIdRoute
+  AuthenticatedInvoicesCustomerInvoiceIdRoute: typeof AuthenticatedInvoicesCustomerInvoiceIdRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
@@ -370,6 +391,8 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedLoadsLoadNumberRoute: AuthenticatedLoadsLoadNumberRoute,
   AuthenticatedLoadsNewRoute: AuthenticatedLoadsNewRoute,
   AuthenticatedShippersShipperIdRoute: AuthenticatedShippersShipperIdRoute,
+  AuthenticatedInvoicesCustomerInvoiceIdRoute:
+    AuthenticatedInvoicesCustomerInvoiceIdRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
@@ -385,3 +408,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
