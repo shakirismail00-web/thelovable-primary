@@ -376,7 +376,7 @@ const signBtn = {
   fontWeight: 700,
   fontSize: 15,
   letterSpacing: "0.01em",
-  boxShadow: "0 6px 18px rgba(10,125,58,0.28)",
+  boxShadow: "0 6px 18px rgba(245,166,35,0.32)",
   display: "inline-block",
 };
 const secondaryLink = { color: GREEN_DARK, fontSize: 13, fontWeight: 600, textDecoration: "none" };
