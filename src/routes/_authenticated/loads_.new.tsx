@@ -78,6 +78,7 @@ type FormState = {
   other_expenses: string;
   quick_pay: boolean;
   quick_pay_fee: string;
+  factoring_enabled: boolean;
   payment_status: string;
   invoice_status: string;
   booked_by_user_id: string;
