@@ -165,7 +165,7 @@ function LoadsPage() {
                 </tr>
               </thead>
               <tbody>
-                {(loadsQ.data ?? []).map((l) => {
+                {filteredLoads.map((l) => {
                   const fin = computeFinancials({
                     grossRevenue: Number(l.gross_revenue || 0),
                     carrierPay: Number(l.carrier_pay || 0),
