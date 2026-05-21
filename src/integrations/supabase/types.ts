@@ -1054,60 +1054,423 @@ export type Database = {
         }
         Relationships: []
       }
+      shipper_audit_log: {
+        Row: {
+          action: string
+          actor_user_id: string | null
+          created_at: string
+          field_changed: string | null
+          id: string
+          new_value: string | null
+          old_value: string | null
+          shipper_id: string
+        }
+        Insert: {
+          action: string
+          actor_user_id?: string | null
+          created_at?: string
+          field_changed?: string | null
+          id?: string
+          new_value?: string | null
+          old_value?: string | null
+          shipper_id: string
+        }
+        Update: {
+          action?: string
+          actor_user_id?: string | null
+          created_at?: string
+          field_changed?: string | null
+          id?: string
+          new_value?: string | null
+          old_value?: string | null
+          shipper_id?: string
+        }
+        Relationships: []
+      }
+      shipper_billing: {
+        Row: {
+          ap_contact: string | null
+          billing_company_name: string | null
+          billing_email: string | null
+          credit_limit: number | null
+          factoring_company: string | null
+          internal_notes: string | null
+          invoice_delivery: string | null
+          outstanding_balance: number | null
+          payment_terms: string | null
+          preferred_payment_method: string | null
+          quick_pay_enabled: boolean | null
+          shipper_id: string
+          tax_info: string | null
+          updated_at: string
+        }
+        Insert: {
+          ap_contact?: string | null
+          billing_company_name?: string | null
+          billing_email?: string | null
+          credit_limit?: number | null
+          factoring_company?: string | null
+          internal_notes?: string | null
+          invoice_delivery?: string | null
+          outstanding_balance?: number | null
+          payment_terms?: string | null
+          preferred_payment_method?: string | null
+          quick_pay_enabled?: boolean | null
+          shipper_id: string
+          tax_info?: string | null
+          updated_at?: string
+        }
+        Update: {
+          ap_contact?: string | null
+          billing_company_name?: string | null
+          billing_email?: string | null
+          credit_limit?: number | null
+          factoring_company?: string | null
+          internal_notes?: string | null
+          invoice_delivery?: string | null
+          outstanding_balance?: number | null
+          payment_terms?: string | null
+          preferred_payment_method?: string | null
+          quick_pay_enabled?: boolean | null
+          shipper_id?: string
+          tax_info?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      shipper_comments: {
+        Row: {
+          attachment_path: string | null
+          author_user_id: string | null
+          body: string
+          created_at: string
+          id: string
+          pinned: boolean
+          sentiment: string | null
+          shipper_id: string
+          tag: string | null
+        }
+        Insert: {
+          attachment_path?: string | null
+          author_user_id?: string | null
+          body: string
+          created_at?: string
+          id?: string
+          pinned?: boolean
+          sentiment?: string | null
+          shipper_id: string
+          tag?: string | null
+        }
+        Update: {
+          attachment_path?: string | null
+          author_user_id?: string | null
+          body?: string
+          created_at?: string
+          id?: string
+          pinned?: boolean
+          sentiment?: string | null
+          shipper_id?: string
+          tag?: string | null
+        }
+        Relationships: []
+      }
+      shipper_compliance_logs: {
+        Row: {
+          check_type: string
+          checked_by: string | null
+          created_at: string
+          id: string
+          note: string | null
+          shipper_id: string
+          status: string
+        }
+        Insert: {
+          check_type: string
+          checked_by?: string | null
+          created_at?: string
+          id?: string
+          note?: string | null
+          shipper_id: string
+          status?: string
+        }
+        Update: {
+          check_type?: string
+          checked_by?: string | null
+          created_at?: string
+          id?: string
+          note?: string | null
+          shipper_id?: string
+          status?: string
+        }
+        Relationships: []
+      }
+      shipper_contacts: {
+        Row: {
+          created_at: string
+          email: string | null
+          extension: string | null
+          id: string
+          mobile: string | null
+          name: string
+          phone: string | null
+          preferred_contact: string | null
+          role: string | null
+          shipper_id: string
+          title: string | null
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          extension?: string | null
+          id?: string
+          mobile?: string | null
+          name: string
+          phone?: string | null
+          preferred_contact?: string | null
+          role?: string | null
+          shipper_id: string
+          title?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          extension?: string | null
+          id?: string
+          mobile?: string | null
+          name?: string
+          phone?: string | null
+          preferred_contact?: string | null
+          role?: string | null
+          shipper_id?: string
+          title?: string | null
+        }
+        Relationships: []
+      }
+      shipper_documents: {
+        Row: {
+          created_at: string
+          expires_at: string | null
+          file_name: string | null
+          file_path: string
+          id: string
+          shipper_id: string
+          type: string
+          uploaded_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          expires_at?: string | null
+          file_name?: string | null
+          file_path: string
+          id?: string
+          shipper_id: string
+          type: string
+          uploaded_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string | null
+          file_name?: string | null
+          file_path?: string
+          id?: string
+          shipper_id?: string
+          type?: string
+          uploaded_by?: string | null
+        }
+        Relationships: []
+      }
+      shipper_locations: {
+        Row: {
+          address: string | null
+          appointment_type: string | null
+          contact_name: string | null
+          created_at: string
+          dock_type: string | null
+          facility_name: string
+          hours: string | null
+          id: string
+          is_favorite: boolean
+          loading_notes: string | null
+          phone: string | null
+          shipper_id: string
+          special_instructions: string | null
+        }
+        Insert: {
+          address?: string | null
+          appointment_type?: string | null
+          contact_name?: string | null
+          created_at?: string
+          dock_type?: string | null
+          facility_name: string
+          hours?: string | null
+          id?: string
+          is_favorite?: boolean
+          loading_notes?: string | null
+          phone?: string | null
+          shipper_id: string
+          special_instructions?: string | null
+        }
+        Update: {
+          address?: string | null
+          appointment_type?: string | null
+          contact_name?: string | null
+          created_at?: string
+          dock_type?: string | null
+          facility_name?: string
+          hours?: string | null
+          id?: string
+          is_favorite?: boolean
+          loading_notes?: string | null
+          phone?: string | null
+          shipper_id?: string
+          special_instructions?: string | null
+        }
+        Relationships: []
+      }
+      shipper_preferences: {
+        Row: {
+          accessorial_preferences: string | null
+          appointment_preferences: string | null
+          commodity_types: string | null
+          common_lanes: string | null
+          hazmat: boolean | null
+          preferred_carriers: string | null
+          preferred_equipment: string | null
+          shipper_id: string
+          special_handling: string | null
+          temperature_requirements: string | null
+          updated_at: string
+          weight_limits: string | null
+        }
+        Insert: {
+          accessorial_preferences?: string | null
+          appointment_preferences?: string | null
+          commodity_types?: string | null
+          common_lanes?: string | null
+          hazmat?: boolean | null
+          preferred_carriers?: string | null
+          preferred_equipment?: string | null
+          shipper_id: string
+          special_handling?: string | null
+          temperature_requirements?: string | null
+          updated_at?: string
+          weight_limits?: string | null
+        }
+        Update: {
+          accessorial_preferences?: string | null
+          appointment_preferences?: string | null
+          commodity_types?: string | null
+          common_lanes?: string | null
+          hazmat?: boolean | null
+          preferred_carriers?: string | null
+          preferred_equipment?: string | null
+          shipper_id?: string
+          special_handling?: string | null
+          temperature_requirements?: string | null
+          updated_at?: string
+          weight_limits?: string | null
+        }
+        Relationships: []
+      }
       shippers: {
         Row: {
           address: string | null
           appointment_type: string | null
           billing_address: string | null
+          blacklisted: boolean
+          company_size: string | null
           contact_email: string | null
           contact_name: string | null
           contact_phone: string | null
           created_at: string
           created_by: string | null
+          credit_hold: boolean
+          credit_hold_reason: string | null
           credit_score: string | null
+          dba_name: string | null
+          ein_number: string | null
           id: string
+          industry: string | null
+          internal_notes: string | null
+          is_preferred: boolean
+          legal_name: string | null
+          main_office_address: string | null
           mc_number: string | null
           name: string
           notes: string | null
           payment_terms: string | null
           pickup_address: string | null
+          risk_score: string | null
+          shipper_id_code: string | null
           status: Database["public"]["Enums"]["partner_status"]
+          updated_at: string
+          website: string | null
         }
         Insert: {
           address?: string | null
           appointment_type?: string | null
           billing_address?: string | null
+          blacklisted?: boolean
+          company_size?: string | null
           contact_email?: string | null
           contact_name?: string | null
           contact_phone?: string | null
           created_at?: string
           created_by?: string | null
+          credit_hold?: boolean
+          credit_hold_reason?: string | null
           credit_score?: string | null
+          dba_name?: string | null
+          ein_number?: string | null
           id?: string
+          industry?: string | null
+          internal_notes?: string | null
+          is_preferred?: boolean
+          legal_name?: string | null
+          main_office_address?: string | null
           mc_number?: string | null
           name: string
           notes?: string | null
           payment_terms?: string | null
           pickup_address?: string | null
+          risk_score?: string | null
+          shipper_id_code?: string | null
           status?: Database["public"]["Enums"]["partner_status"]
+          updated_at?: string
+          website?: string | null
         }
         Update: {
           address?: string | null
           appointment_type?: string | null
           billing_address?: string | null
+          blacklisted?: boolean
+          company_size?: string | null
           contact_email?: string | null
           contact_name?: string | null
           contact_phone?: string | null
           created_at?: string
           created_by?: string | null
+          credit_hold?: boolean
+          credit_hold_reason?: string | null
           credit_score?: string | null
+          dba_name?: string | null
+          ein_number?: string | null
           id?: string
+          industry?: string | null
+          internal_notes?: string | null
+          is_preferred?: boolean
+          legal_name?: string | null
+          main_office_address?: string | null
           mc_number?: string | null
           name?: string
           notes?: string | null
           payment_terms?: string | null
           pickup_address?: string | null
+          risk_score?: string | null
+          shipper_id_code?: string | null
           status?: Database["public"]["Enums"]["partner_status"]
+          updated_at?: string
+          website?: string | null
         }
         Relationships: []
       }
