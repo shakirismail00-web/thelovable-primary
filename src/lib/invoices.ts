@@ -322,7 +322,7 @@ export async function updateCarrierPayment(id: string, patch: Partial<CarrierPay
 }
 
 export async function updateCustomerInvoice(id: string, patch: Partial<CustomerInvoice>) {
-  const { error } = await supabase.from("customer_invoices").update(patch).eq("id", id);
+  const { error } = await supabase.from("customer_invoices").update(patch as never).eq("id", id);
   if (error) throw error;
 }
 
