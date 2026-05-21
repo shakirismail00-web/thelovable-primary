@@ -321,7 +321,7 @@ const alertIcon = {
   lineHeight: "28px",
 };
 const alertTitle = { fontSize: 13, fontWeight: 700, color: GREEN_DARK, margin: "0 0 4px", textTransform: "uppercase" as const, letterSpacing: "0.06em" };
-const alertText = { fontSize: 13, color: "#1f3a2a", margin: "2px 0", lineHeight: "1.5" };
+const alertText = { fontSize: 13, color: "#3a2a14", margin: "2px 0", lineHeight: "1.5" };
 
 const routeBox = {
   backgroundColor: "#fafbfa",
