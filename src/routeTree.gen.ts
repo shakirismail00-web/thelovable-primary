@@ -14,6 +14,7 @@ import { Route as SignupRouteImport } from './routes/signup'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as RateconSignRouteImport } from './routes/ratecon.sign'
 import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe'
 import { Route as AuthenticatedShippersRouteImport } from './routes/_authenticated/shippers'
 import { Route as AuthenticatedLoadsRouteImport } from './routes/_authenticated/loads'
@@ -32,6 +33,7 @@ import { Route as AuthenticatedAdminEmailSettingsRouteImport } from './routes/_a
 import { Route as LovableEmailTransactionalSendRouteImport } from './routes/lovable/email/transactional/send'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
+import { Route as ApiPublicRateconSignRouteImport } from './routes/api/public/ratecon/sign'
 import { Route as AuthenticatedInvoicesCustomerInvoiceIdRouteImport } from './routes/_authenticated/invoices_.customer.$invoiceId'
 import { Route as AuthenticatedInvoicesCarrierPaymentIdRouteImport } from './routes/_authenticated/invoices_.carrier.$paymentId'
 
@@ -57,6 +59,11 @@ const AuthenticatedRoute = AuthenticatedRouteImport.update({
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RateconSignRoute = RateconSignRouteImport.update({
+  id: '/ratecon/sign',
+  path: '/ratecon/sign',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EmailUnsubscribeRoute = EmailUnsubscribeRouteImport.update({
@@ -157,6 +164,11 @@ const LovableEmailQueueProcessRoute =
     path: '/lovable/email/queue/process',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicRateconSignRoute = ApiPublicRateconSignRouteImport.update({
+  id: '/api/public/ratecon/sign',
+  path: '/api/public/ratecon/sign',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedInvoicesCustomerInvoiceIdRoute =
   AuthenticatedInvoicesCustomerInvoiceIdRouteImport.update({
     id: '/invoices_/customer/$invoiceId',
@@ -182,6 +194,7 @@ export interface FileRoutesByFullPath {
   '/loads': typeof AuthenticatedLoadsRoute
   '/shippers': typeof AuthenticatedShippersRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
+  '/ratecon/sign': typeof RateconSignRoute
   '/admin/email-settings': typeof AuthenticatedAdminEmailSettingsRoute
   '/admin/finance': typeof AuthenticatedAdminFinanceRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
@@ -192,6 +205,7 @@ export interface FileRoutesByFullPath {
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/invoices/carrier/$paymentId': typeof AuthenticatedInvoicesCarrierPaymentIdRoute
   '/invoices/customer/$invoiceId': typeof AuthenticatedInvoicesCustomerInvoiceIdRoute
+  '/api/public/ratecon/sign': typeof ApiPublicRateconSignRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/lovable/email/transactional/send': typeof LovableEmailTransactionalSendRoute
@@ -208,6 +222,7 @@ export interface FileRoutesByTo {
   '/loads': typeof AuthenticatedLoadsRoute
   '/shippers': typeof AuthenticatedShippersRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
+  '/ratecon/sign': typeof RateconSignRoute
   '/admin/email-settings': typeof AuthenticatedAdminEmailSettingsRoute
   '/admin/finance': typeof AuthenticatedAdminFinanceRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
@@ -218,6 +233,7 @@ export interface FileRoutesByTo {
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/invoices/carrier/$paymentId': typeof AuthenticatedInvoicesCarrierPaymentIdRoute
   '/invoices/customer/$invoiceId': typeof AuthenticatedInvoicesCustomerInvoiceIdRoute
+  '/api/public/ratecon/sign': typeof ApiPublicRateconSignRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/lovable/email/transactional/send': typeof LovableEmailTransactionalSendRoute
@@ -236,6 +252,7 @@ export interface FileRoutesById {
   '/_authenticated/loads': typeof AuthenticatedLoadsRoute
   '/_authenticated/shippers': typeof AuthenticatedShippersRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
+  '/ratecon/sign': typeof RateconSignRoute
   '/_authenticated/admin/email-settings': typeof AuthenticatedAdminEmailSettingsRoute
   '/_authenticated/admin/finance': typeof AuthenticatedAdminFinanceRoute
   '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
@@ -246,6 +263,7 @@ export interface FileRoutesById {
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/_authenticated/invoices_/carrier/$paymentId': typeof AuthenticatedInvoicesCarrierPaymentIdRoute
   '/_authenticated/invoices_/customer/$invoiceId': typeof AuthenticatedInvoicesCustomerInvoiceIdRoute
+  '/api/public/ratecon/sign': typeof ApiPublicRateconSignRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/lovable/email/transactional/send': typeof LovableEmailTransactionalSendRoute
@@ -264,6 +282,7 @@ export interface FileRouteTypes {
     | '/loads'
     | '/shippers'
     | '/email/unsubscribe'
+    | '/ratecon/sign'
     | '/admin/email-settings'
     | '/admin/finance'
     | '/admin/users'
@@ -274,6 +293,7 @@ export interface FileRouteTypes {
     | '/lovable/email/suppression'
     | '/invoices/carrier/$paymentId'
     | '/invoices/customer/$invoiceId'
+    | '/api/public/ratecon/sign'
     | '/lovable/email/queue/process'
     | '/lovable/email/transactional/preview'
     | '/lovable/email/transactional/send'
@@ -290,6 +310,7 @@ export interface FileRouteTypes {
     | '/loads'
     | '/shippers'
     | '/email/unsubscribe'
+    | '/ratecon/sign'
     | '/admin/email-settings'
     | '/admin/finance'
     | '/admin/users'
@@ -300,6 +321,7 @@ export interface FileRouteTypes {
     | '/lovable/email/suppression'
     | '/invoices/carrier/$paymentId'
     | '/invoices/customer/$invoiceId'
+    | '/api/public/ratecon/sign'
     | '/lovable/email/queue/process'
     | '/lovable/email/transactional/preview'
     | '/lovable/email/transactional/send'
@@ -317,6 +339,7 @@ export interface FileRouteTypes {
     | '/_authenticated/loads'
     | '/_authenticated/shippers'
     | '/email/unsubscribe'
+    | '/ratecon/sign'
     | '/_authenticated/admin/email-settings'
     | '/_authenticated/admin/finance'
     | '/_authenticated/admin/users'
@@ -327,6 +350,7 @@ export interface FileRouteTypes {
     | '/lovable/email/suppression'
     | '/_authenticated/invoices_/carrier/$paymentId'
     | '/_authenticated/invoices_/customer/$invoiceId'
+    | '/api/public/ratecon/sign'
     | '/lovable/email/queue/process'
     | '/lovable/email/transactional/preview'
     | '/lovable/email/transactional/send'
@@ -339,7 +363,9 @@ export interface RootRouteChildren {
   SignupRoute: typeof SignupRoute
   UnsubscribeRoute: typeof UnsubscribeRoute
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
+  RateconSignRoute: typeof RateconSignRoute
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
+  ApiPublicRateconSignRoute: typeof ApiPublicRateconSignRoute
   LovableEmailQueueProcessRoute: typeof LovableEmailQueueProcessRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
   LovableEmailTransactionalSendRoute: typeof LovableEmailTransactionalSendRoute
@@ -380,6 +406,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ratecon/sign': {
+      id: '/ratecon/sign'
+      path: '/ratecon/sign'
+      fullPath: '/ratecon/sign'
+      preLoaderRoute: typeof RateconSignRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/email/unsubscribe': {
@@ -508,6 +541,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LovableEmailQueueProcessRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/ratecon/sign': {
+      id: '/api/public/ratecon/sign'
+      path: '/api/public/ratecon/sign'
+      fullPath: '/api/public/ratecon/sign'
+      preLoaderRoute: typeof ApiPublicRateconSignRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/invoices_/customer/$invoiceId': {
       id: '/_authenticated/invoices_/customer/$invoiceId'
       path: '/invoices/customer/$invoiceId'
@@ -574,7 +614,9 @@ const rootRouteChildren: RootRouteChildren = {
   SignupRoute: SignupRoute,
   UnsubscribeRoute: UnsubscribeRoute,
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
+  RateconSignRoute: RateconSignRoute,
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
+  ApiPublicRateconSignRoute: ApiPublicRateconSignRoute,
   LovableEmailQueueProcessRoute: LovableEmailQueueProcessRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
   LovableEmailTransactionalSendRoute: LovableEmailTransactionalSendRoute,
@@ -582,3 +624,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
