@@ -17,6 +17,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as RateconSignRouteImport } from './routes/ratecon.sign'
 import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe'
 import { Route as AuthenticatedShippersRouteImport } from './routes/_authenticated/shippers'
+import { Route as AuthenticatedShipmentsRouteImport } from './routes/_authenticated/shipments'
 import { Route as AuthenticatedLoadsRouteImport } from './routes/_authenticated/loads'
 import { Route as AuthenticatedInvoicesRouteImport } from './routes/_authenticated/invoices'
 import { Route as AuthenticatedExpensesRouteImport } from './routes/_authenticated/expenses'
@@ -25,6 +26,7 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedCarriersRouteImport } from './routes/_authenticated/carriers'
 import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
 import { Route as AuthenticatedShippersShipperIdRouteImport } from './routes/_authenticated/shippers_.$shipperId'
+import { Route as AuthenticatedShipmentsShipmentIdRouteImport } from './routes/_authenticated/shipments_.$shipmentId'
 import { Route as AuthenticatedLoadsNewRouteImport } from './routes/_authenticated/loads_.new'
 import { Route as AuthenticatedLoadsLoadNumberRouteImport } from './routes/_authenticated/loads_.$loadNumber'
 import { Route as AuthenticatedCarriersCarrierIdRouteImport } from './routes/_authenticated/carriers_.$carrierId'
@@ -77,6 +79,11 @@ const AuthenticatedShippersRoute = AuthenticatedShippersRouteImport.update({
   path: '/shippers',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedShipmentsRoute = AuthenticatedShipmentsRouteImport.update({
+  id: '/shipments',
+  path: '/shipments',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedLoadsRoute = AuthenticatedLoadsRouteImport.update({
   id: '/loads',
   path: '/loads',
@@ -116,6 +123,12 @@ const AuthenticatedShippersShipperIdRoute =
   AuthenticatedShippersShipperIdRouteImport.update({
     id: '/shippers_/$shipperId',
     path: '/shippers/$shipperId',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedShipmentsShipmentIdRoute =
+  AuthenticatedShipmentsShipmentIdRouteImport.update({
+    id: '/shipments_/$shipmentId',
+    path: '/shipments/$shipmentId',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
 const AuthenticatedLoadsNewRoute = AuthenticatedLoadsNewRouteImport.update({
@@ -199,6 +212,7 @@ export interface FileRoutesByFullPath {
   '/expenses': typeof AuthenticatedExpensesRoute
   '/invoices': typeof AuthenticatedInvoicesRoute
   '/loads': typeof AuthenticatedLoadsRoute
+  '/shipments': typeof AuthenticatedShipmentsRoute
   '/shippers': typeof AuthenticatedShippersRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/ratecon/sign': typeof RateconSignRoute
@@ -208,6 +222,7 @@ export interface FileRoutesByFullPath {
   '/carriers/$carrierId': typeof AuthenticatedCarriersCarrierIdRoute
   '/loads/$loadNumber': typeof AuthenticatedLoadsLoadNumberRoute
   '/loads/new': typeof AuthenticatedLoadsNewRoute
+  '/shipments/$shipmentId': typeof AuthenticatedShipmentsShipmentIdRoute
   '/shippers/$shipperId': typeof AuthenticatedShippersShipperIdRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/invoices/carrier/$paymentId': typeof AuthenticatedInvoicesCarrierPaymentIdRoute
@@ -228,6 +243,7 @@ export interface FileRoutesByTo {
   '/expenses': typeof AuthenticatedExpensesRoute
   '/invoices': typeof AuthenticatedInvoicesRoute
   '/loads': typeof AuthenticatedLoadsRoute
+  '/shipments': typeof AuthenticatedShipmentsRoute
   '/shippers': typeof AuthenticatedShippersRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/ratecon/sign': typeof RateconSignRoute
@@ -237,6 +253,7 @@ export interface FileRoutesByTo {
   '/carriers/$carrierId': typeof AuthenticatedCarriersCarrierIdRoute
   '/loads/$loadNumber': typeof AuthenticatedLoadsLoadNumberRoute
   '/loads/new': typeof AuthenticatedLoadsNewRoute
+  '/shipments/$shipmentId': typeof AuthenticatedShipmentsShipmentIdRoute
   '/shippers/$shipperId': typeof AuthenticatedShippersShipperIdRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/invoices/carrier/$paymentId': typeof AuthenticatedInvoicesCarrierPaymentIdRoute
@@ -259,6 +276,7 @@ export interface FileRoutesById {
   '/_authenticated/expenses': typeof AuthenticatedExpensesRoute
   '/_authenticated/invoices': typeof AuthenticatedInvoicesRoute
   '/_authenticated/loads': typeof AuthenticatedLoadsRoute
+  '/_authenticated/shipments': typeof AuthenticatedShipmentsRoute
   '/_authenticated/shippers': typeof AuthenticatedShippersRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/ratecon/sign': typeof RateconSignRoute
@@ -268,6 +286,7 @@ export interface FileRoutesById {
   '/_authenticated/carriers_/$carrierId': typeof AuthenticatedCarriersCarrierIdRoute
   '/_authenticated/loads_/$loadNumber': typeof AuthenticatedLoadsLoadNumberRoute
   '/_authenticated/loads_/new': typeof AuthenticatedLoadsNewRoute
+  '/_authenticated/shipments_/$shipmentId': typeof AuthenticatedShipmentsShipmentIdRoute
   '/_authenticated/shippers_/$shipperId': typeof AuthenticatedShippersShipperIdRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/_authenticated/invoices_/carrier/$paymentId': typeof AuthenticatedInvoicesCarrierPaymentIdRoute
@@ -290,6 +309,7 @@ export interface FileRouteTypes {
     | '/expenses'
     | '/invoices'
     | '/loads'
+    | '/shipments'
     | '/shippers'
     | '/email/unsubscribe'
     | '/ratecon/sign'
@@ -299,6 +319,7 @@ export interface FileRouteTypes {
     | '/carriers/$carrierId'
     | '/loads/$loadNumber'
     | '/loads/new'
+    | '/shipments/$shipmentId'
     | '/shippers/$shipperId'
     | '/lovable/email/suppression'
     | '/invoices/carrier/$paymentId'
@@ -319,6 +340,7 @@ export interface FileRouteTypes {
     | '/expenses'
     | '/invoices'
     | '/loads'
+    | '/shipments'
     | '/shippers'
     | '/email/unsubscribe'
     | '/ratecon/sign'
@@ -328,6 +350,7 @@ export interface FileRouteTypes {
     | '/carriers/$carrierId'
     | '/loads/$loadNumber'
     | '/loads/new'
+    | '/shipments/$shipmentId'
     | '/shippers/$shipperId'
     | '/lovable/email/suppression'
     | '/invoices/carrier/$paymentId'
@@ -349,6 +372,7 @@ export interface FileRouteTypes {
     | '/_authenticated/expenses'
     | '/_authenticated/invoices'
     | '/_authenticated/loads'
+    | '/_authenticated/shipments'
     | '/_authenticated/shippers'
     | '/email/unsubscribe'
     | '/ratecon/sign'
@@ -358,6 +382,7 @@ export interface FileRouteTypes {
     | '/_authenticated/carriers_/$carrierId'
     | '/_authenticated/loads_/$loadNumber'
     | '/_authenticated/loads_/new'
+    | '/_authenticated/shipments_/$shipmentId'
     | '/_authenticated/shippers_/$shipperId'
     | '/lovable/email/suppression'
     | '/_authenticated/invoices_/carrier/$paymentId'
@@ -441,6 +466,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedShippersRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/shipments': {
+      id: '/_authenticated/shipments'
+      path: '/shipments'
+      fullPath: '/shipments'
+      preLoaderRoute: typeof AuthenticatedShipmentsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/loads': {
       id: '/_authenticated/loads'
       path: '/loads'
@@ -495,6 +527,13 @@ declare module '@tanstack/react-router' {
       path: '/shippers/$shipperId'
       fullPath: '/shippers/$shipperId'
       preLoaderRoute: typeof AuthenticatedShippersShipperIdRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/shipments_/$shipmentId': {
+      id: '/_authenticated/shipments_/$shipmentId'
+      path: '/shipments/$shipmentId'
+      fullPath: '/shipments/$shipmentId'
+      preLoaderRoute: typeof AuthenticatedShipmentsShipmentIdRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/loads_/new': {
@@ -591,6 +630,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedExpensesRoute: typeof AuthenticatedExpensesRoute
   AuthenticatedInvoicesRoute: typeof AuthenticatedInvoicesRoute
   AuthenticatedLoadsRoute: typeof AuthenticatedLoadsRoute
+  AuthenticatedShipmentsRoute: typeof AuthenticatedShipmentsRoute
   AuthenticatedShippersRoute: typeof AuthenticatedShippersRoute
   AuthenticatedAdminEmailSettingsRoute: typeof AuthenticatedAdminEmailSettingsRoute
   AuthenticatedAdminFinanceRoute: typeof AuthenticatedAdminFinanceRoute
@@ -598,6 +638,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedCarriersCarrierIdRoute: typeof AuthenticatedCarriersCarrierIdRoute
   AuthenticatedLoadsLoadNumberRoute: typeof AuthenticatedLoadsLoadNumberRoute
   AuthenticatedLoadsNewRoute: typeof AuthenticatedLoadsNewRoute
+  AuthenticatedShipmentsShipmentIdRoute: typeof AuthenticatedShipmentsShipmentIdRoute
   AuthenticatedShippersShipperIdRoute: typeof AuthenticatedShippersShipperIdRoute
   AuthenticatedInvoicesCarrierPaymentIdRoute: typeof AuthenticatedInvoicesCarrierPaymentIdRoute
   AuthenticatedInvoicesCustomerInvoiceIdRoute: typeof AuthenticatedInvoicesCustomerInvoiceIdRoute
@@ -610,6 +651,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedExpensesRoute: AuthenticatedExpensesRoute,
   AuthenticatedInvoicesRoute: AuthenticatedInvoicesRoute,
   AuthenticatedLoadsRoute: AuthenticatedLoadsRoute,
+  AuthenticatedShipmentsRoute: AuthenticatedShipmentsRoute,
   AuthenticatedShippersRoute: AuthenticatedShippersRoute,
   AuthenticatedAdminEmailSettingsRoute: AuthenticatedAdminEmailSettingsRoute,
   AuthenticatedAdminFinanceRoute: AuthenticatedAdminFinanceRoute,
@@ -617,6 +659,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedCarriersCarrierIdRoute: AuthenticatedCarriersCarrierIdRoute,
   AuthenticatedLoadsLoadNumberRoute: AuthenticatedLoadsLoadNumberRoute,
   AuthenticatedLoadsNewRoute: AuthenticatedLoadsNewRoute,
+  AuthenticatedShipmentsShipmentIdRoute: AuthenticatedShipmentsShipmentIdRoute,
   AuthenticatedShippersShipperIdRoute: AuthenticatedShippersShipperIdRoute,
   AuthenticatedInvoicesCarrierPaymentIdRoute:
     AuthenticatedInvoicesCarrierPaymentIdRoute,
