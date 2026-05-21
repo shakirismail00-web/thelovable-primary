@@ -208,7 +208,7 @@
     0 0 28px -6px rgba(245, 166, 35, 0.18);
 }
 
-/* Sidebar polish: matte black + amber active glow */
+/* Sidebar: matte black, flat — no glow on items */
 aside {
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent),
@@ -217,19 +217,22 @@ aside {
 }
 
 aside a, aside button {
-  transition: background-color 200ms ease, color 200ms ease, box-shadow 250ms ease;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+  box-shadow: none !important;
 }
 
 aside a:hover {
-  background-color: rgba(245, 166, 35, 0.06) !important;
+  background-color: rgba(255, 255, 255, 0.04) !important;
+  color: #f5f5f5 !important;
 }
 
+/* Active nav item: flat surface + amber left accent bar, no glow */
 aside a[class*="bg-sidebar-accent"] {
-  background: linear-gradient(90deg, rgba(245, 166, 35, 0.18), rgba(245, 166, 35, 0.08)) !important;
+  background: rgba(245, 166, 35, 0.08) !important;
   color: #f5a623 !important;
-  box-shadow:
-    inset 0 0 0 1px rgba(245, 166, 35, 0.35),
-    0 0 24px -6px rgba(245, 166, 35, 0.45);
+  border-left: 2px solid #f5a623;
+  border-radius: 6px;
+  box-shadow: none !important;
 }
 
 /* Glow utility for highlighted elements */
