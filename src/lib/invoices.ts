@@ -74,22 +74,57 @@ export const agingBucket = (days: number) => {
 
 export const AGING_BUCKETS = ["Current", "1-15", "16-30", "31-45", "46-60", "60+"] as const;
 
+const uniqueIds = (ids: Array<string | null | undefined>) => [...new Set(ids.filter((id): id is string => !!id))];
+
 export async function fetchCustomerInvoices() {
   const { data, error } = await supabase
     .from("customer_invoices")
-    .select("*, shippers(name), loads(load_number, origin, destination), factoring_companies(name)")
+    .select("*")
     .order("created_at", { ascending: false });
   if (error) throw error;
-  return data ?? [];
+
+  const rows = data ?? [];
+  const [shippers, loads, factoringCompanies] = await Promise.all([
+    fetchRowsByIds("shippers", uniqueIds(rows.map((r) => r.shipper_id)), "id, name"),
+    fetchRowsByIds("loads", uniqueIds(rows.map((r) => r.load_id)), "id, load_number, origin, destination"),
+    fetchRowsByIds("factoring_companies", uniqueIds(rows.map((r) => r.factoring_company_id)), "id, name"),
+  ]);
+
+  return rows.map((row) => ({
+    ...row,
+    shippers: shippers.get(row.shipper_id ?? "") ?? null,
+    loads: loads.get(row.load_id ?? "") ?? null,
+    factoring_companies: factoringCompanies.get(row.factoring_company_id ?? "") ?? null,
+  }));
 }
 
 export async function fetchCarrierPayments() {
   const { data, error } = await supabase
     .from("carrier_payments")
-    .select("*, carriers(name, mc_number), loads(load_number, origin, destination), factoring_companies(name)")
+    .select("*")
     .order("created_at", { ascending: false });
   if (error) throw error;
-  return data ?? [];
+
+  const rows = data ?? [];
+  const [carriers, loads, factoringCompanies] = await Promise.all([
+    fetchRowsByIds("carriers", uniqueIds(rows.map((r) => r.carrier_id)), "id, name, mc_number"),
+    fetchRowsByIds("loads", uniqueIds(rows.map((r) => r.load_id)), "id, load_number, origin, destination"),
+    fetchRowsByIds("factoring_companies", uniqueIds(rows.map((r) => r.factoring_company_id)), "id, name"),
+  ]);
+
+  return rows.map((row) => ({
+    ...row,
+    carriers: carriers.get(row.carrier_id ?? "") ?? null,
+    loads: loads.get(row.load_id ?? "") ?? null,
+    factoring_companies: factoringCompanies.get(row.factoring_company_id ?? "") ?? null,
+  }));
+}
+
+async function fetchRowsByIds(table: string, ids: string[], columns: string) {
+  if (!ids.length) return new Map<string, Record<string, unknown>>();
+  const { data } = await supabase.from(table as any).select(columns).in("id", ids);
+  const rows = (data ?? []) as unknown as Array<Record<string, unknown>>;
+  return new Map(rows.map((row) => [String(row.id), row]));
 }
 
 export async function fetchInvoiceDetail(kind: InvoiceKind, id: string) {
