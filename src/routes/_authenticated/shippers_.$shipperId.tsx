@@ -547,7 +547,7 @@ function BillingTab({ shipperId, canEdit }: { shipperId: string; canEdit: boolea
   };
   const [form, setForm] = useState(empty);
   const loaded = useRef(false);
-  if (q.data && !loaded.current) { setForm({ ...empty, ...q.data }); loaded.current = true; }
+  if (q.data && !loaded.current) { setForm({ ...empty, ...(q.data as Partial<typeof empty>) }); loaded.current = true; }
 
   const save = useMutation({
     mutationFn: async () => {
