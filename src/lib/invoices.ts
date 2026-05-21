@@ -317,7 +317,7 @@ export async function markFullyPaid(kind: InvoiceKind, invoiceId: string, amount
 }
 
 export async function updateCarrierPayment(id: string, patch: Partial<CarrierPayment>) {
-  const { error } = await supabase.from("carrier_payments").update(patch).eq("id", id);
+  const { error } = await supabase.from("carrier_payments").update(patch as never).eq("id", id);
   if (error) throw error;
 }
 
