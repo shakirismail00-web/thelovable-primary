@@ -176,7 +176,7 @@ export function SendToCarrierDialog({ open, onOpenChange, load, dispatcherName, 
             <div>Load #{loadNumber} · {summary.origin} → {summary.destination}</div>
             <div>Pickup {summary.pickup} · Delivery {summary.delivery}</div>
             <div>Rate {summary.rate} · {summary.equipment}</div>
-            <div className="text-muted-foreground pt-1">A signed download link to the RateCon PDF will be attached automatically.</div>
+            <div className="text-muted-foreground pt-1">The email includes a secure PDF download and a "Sign &amp; Accept" link. The carrier types their name to e-sign; a fully-executed copy is automatically emailed to you and the carrier.</div>
           </div>
         </div>
         <DialogFooter>
