@@ -64,6 +64,42 @@ function LoadsPage() {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  // Filters
+  const [dispatcherFilter, setDispatcherFilter] = useState<string>("all");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [search, setSearch] = useState("");
+
+  const dispatcherOptions = useMemo(() => {
+    const ids = new Set<string>();
+    (loadsQ.data ?? []).forEach((l) => {
+      const id = (l as { booked_by_user_id?: string | null }).booked_by_user_id;
+      if (id) ids.add(id);
+    });
+    return Array.from(ids).map((id) => ({ id, name: profileMap.get(id) || "Unknown" }));
+  }, [loadsQ.data, profilesQ.data]);
+
+  const filteredLoads = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return (loadsQ.data ?? []).filter((l) => {
+      const bookedBy = (l as { booked_by_user_id?: string | null }).booked_by_user_id || "";
+      if (dispatcherFilter !== "all" && bookedBy !== dispatcherFilter) return false;
+      if (statusFilter !== "all" && l.status !== statusFilter) return false;
+      if (q) {
+        const hay = [
+          l.load_number,
+          l.customer_name,
+          l.origin,
+          l.destination,
+          (l as { carriers?: { name?: string } }).carriers?.name,
+        ].filter(Boolean).join(" ").toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [loadsQ.data, dispatcherFilter, statusFilter, search]);
+
+  const hasActiveFilters = dispatcherFilter !== "all" || statusFilter !== "all" || search.trim() !== "";
+
   return (
     <>
       <PageHeader
@@ -76,6 +112,42 @@ function LoadsPage() {
         }
       />
       <PageBody>
+        <Card className="p-3 mb-4 flex flex-col md:flex-row gap-3 md:items-center">
+          <div className="relative flex-1 min-w-0">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Search load #, customer, route, carrier…"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-9"
+            />
+          </div>
+          <Select value={dispatcherFilter} onValueChange={setDispatcherFilter}>
+            <SelectTrigger className="md:w-56"><SelectValue placeholder="Dispatcher" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All dispatchers</SelectItem>
+              {dispatcherOptions.map((d) => (
+                <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <SelectTrigger className="md:w-40"><SelectValue placeholder="Status" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All statuses</SelectItem>
+              {STATUSES.map((s) => <SelectItem key={s} value={s}>{s.replace("_", " ")}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          {hasActiveFilters && (
+            <Button variant="ghost" size="sm" onClick={() => { setDispatcherFilter("all"); setStatusFilter("all"); setSearch(""); }}>
+              <X className="h-4 w-4 mr-1" />Clear
+            </Button>
+          )}
+          <div className="text-xs text-muted-foreground md:ml-2 whitespace-nowrap">
+            {filteredLoads.length} of {(loadsQ.data ?? []).length}
+          </div>
+        </Card>
+
         <Card className="overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
