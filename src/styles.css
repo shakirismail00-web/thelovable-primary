@@ -94,12 +94,12 @@
 
   --sidebar: oklch(0.22 0.005 250);
   --sidebar-foreground: oklch(0.92 0 0);
-  --sidebar-primary: oklch(0.85 0.17 95);
+  --sidebar-primary: oklch(0.78 0.16 90);
   --sidebar-primary-foreground: oklch(0.18 0 0);
-  --sidebar-accent: oklch(0.85 0.17 95);
+  --sidebar-accent: oklch(0.78 0.16 90);
   --sidebar-accent-foreground: oklch(0.18 0 0);
   --sidebar-border: oklch(0.32 0.005 250);
-  --sidebar-ring: oklch(0.85 0.17 95);
+  --sidebar-ring: oklch(0.78 0.16 90);
 }
 
 @layer base {
