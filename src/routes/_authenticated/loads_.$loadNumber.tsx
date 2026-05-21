@@ -362,6 +362,9 @@ function LoadDetailPage() {
   const dispatcherName = profileMap.get(load.assigned_dispatcher_id) || "—";
   const bookedByName = load.booked_by_user_id ? profileMap.get(load.booked_by_user_id) || "—" : "—";
   const currentStage = stageIndex(load.status);
+  const ar = customerInvoiceQ.data;
+  const ap = carrierPaymentQ.data;
+  const apAging = ap?.invoice_received_date || ap?.delivery_date ? daysBetween(ap.invoice_received_date || ap.delivery_date) : 0;
 
   return (
     <div className="flex flex-col">
@@ -405,7 +408,7 @@ function LoadDetailPage() {
             <ClipboardList className="h-4 w-4 mr-1" />Generate BOL
           </Button>
           <Button variant="outline" size="sm" onClick={() => generateDoc.mutate("invoice")} disabled={generateDoc.isPending}>
-            <Receipt className="h-4 w-4 mr-1" />Generate Invoice
+            <Receipt className="h-4 w-4 mr-1" />Preview Invoice
           </Button>
           <Button variant="outline" size="sm" onClick={() => toast.info("Send to carrier coming soon")}>
             <Send className="h-4 w-4 mr-1" />Send to Carrier
@@ -475,14 +478,47 @@ function LoadDetailPage() {
 
           {/* Financials */}
           <Card>
-            <CardHeader className="pb-3"><CardTitle className="text-sm flex items-center gap-2"><DollarSign className="h-4 w-4" />Financials</CardTitle></CardHeader>
+            <CardHeader className="pb-3">
+              <div className="flex items-center justify-between gap-3">
+                <CardTitle className="text-sm flex items-center gap-2"><DollarSign className="h-4 w-4" />Financials</CardTitle>
+                <Button variant="ghost" size="sm" onClick={() => regenerateFinancials.mutate()} disabled={regenerateFinancials.isPending}>
+                  <RefreshCw className={cn("h-3.5 w-3.5 mr-1", regenerateFinancials.isPending && "animate-spin")} />Sync
+                </Button>
+              </div>
+            </CardHeader>
             <CardContent className="space-y-2 text-sm">
+              <div className="rounded-md border border-border p-3 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="text-xs uppercase tracking-wider text-muted-foreground">Customer side</div>
+                  {ar?.status ? <StatusPill status={ar.status} /> : null}
+                </div>
+                <FinRow label="Invoice #" value={ar?.invoice_number || "Auto-sync pending"} />
+                <FinRow label="Invoice amount" value={fmtUSD(Number(ar?.amount ?? load.gross_revenue ?? 0))} />
+                <FinRow label="Paid" value={fmtUSD(Number(ar?.paid_amount ?? 0))} />
+                <FinRow label="Balance" value={fmtUSD(Number(ar?.balance ?? ar?.amount ?? load.gross_revenue ?? 0))} bold />
+                <FinRow label="Due date" value={ar?.due_date ? new Date(ar.due_date).toLocaleDateString() : "—"} />
+              </div>
+
+              <div className="rounded-md border border-border p-3 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="text-xs uppercase tracking-wider text-muted-foreground">Carrier side</div>
+                  {ap?.status ? <StatusPill status={ap.status} /> : null}
+                </div>
+                <FinRow label="Bill #" value={ap?.carrier_invoice_number || "Auto-sync pending"} />
+                <FinRow label="Amount owed" value={fmtUSD(Number(ap?.amount ?? load.carrier_pay ?? 0))} />
+                <FinRow label="Paid" value={fmtUSD(Number(ap?.paid_amount ?? 0))} />
+                <FinRow label="Balance" value={fmtUSD(Number(ap?.balance ?? ap?.amount ?? load.carrier_pay ?? 0))} bold />
+                <FinRow label="Aging" value={ap?.status === "paid" ? "—" : `${apAging}d`} />
+                <FinRow label="Due date" value={ap?.due_date ? new Date(ap.due_date).toLocaleDateString() : "—"} />
+              </div>
+
+              <div className="border-t border-border my-2" />
               <FinRow label="Revenue" value={fmtUSD(Number(load.gross_revenue))} />
-              <FinRow label="Carrier Pay" value={fmtUSD(Number(load.carrier_pay))} />
+              <FinRow label="Carrier Cost" value={fmtUSD(Number(load.carrier_pay))} />
               <FinRow label="Factoring" value={fmtUSD(fin?.standardFactoringFee ?? 0)} muted />
               {fin?.quickPayApplied && <FinRow label="Quick Pay" value={fmtUSD(fin.quickPayDeduction)} muted />}
               <div className="border-t border-border my-2" />
-              <FinRow label="Profit" value={fmtUSD(fin?.netProfit ?? 0)} tone={(fin?.netProfit ?? 0) >= 0 ? "good" : "bad"} bold />
+              <FinRow label="Gross Profit" value={fmtUSD(fin?.netProfit ?? 0)} tone={(fin?.netProfit ?? 0) >= 0 ? "good" : "bad"} bold />
               <FinRow label="Margin" value={`${(fin?.marginPct ?? 0).toFixed(1)}%`} />
               <FinRow label="RPM" value={`$${(fin?.rpm ?? 0).toFixed(2)}`} />
               <div className="border-t border-border my-2" />
