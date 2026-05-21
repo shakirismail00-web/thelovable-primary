@@ -484,11 +484,10 @@ function Kpi({
 }
 
 function ReceiptLink({ path }: { path: string | null }) {
-  const [url, setUrl] = useState<string | null>(null);
   if (!path) return <span className="text-muted-foreground text-xs">—</span>;
   const open = async () => {
     const { data } = await (supabase as any).storage.from("expense-receipts").createSignedUrl(path, 300);
-    if (data?.signedUrl) { setUrl(data.signedUrl); window.open(data.signedUrl, "_blank"); }
+    if (data?.signedUrl) window.open(data.signedUrl, "_blank");
   };
   return (
     <Button size="sm" variant="ghost" onClick={open}>
