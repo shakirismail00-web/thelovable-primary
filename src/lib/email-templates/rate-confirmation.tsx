@@ -54,7 +54,9 @@ const RateConfirmationEmail = ({
                   <table style={{ borderCollapse: "collapse" }}>
                     <tbody>
                       <tr>
-                        <td style={logoBox}>🚚</td>
+                        <td style={logoBox}>
+                          <Img src={LOGO_URL} alt="Stellarship Logistics" width="32" height="32" style={{ display: "block", border: 0 }} />
+                        </td>
                         <td style={{ paddingLeft: 12, verticalAlign: "middle" }}>
                           <div style={brandName}>{SITE_NAME}</div>
                           <div style={brandTag}>Transportation Management</div>
