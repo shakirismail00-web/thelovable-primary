@@ -92,7 +92,15 @@ export function SendToCarrierDialog({ open, onOpenChange, load, dispatcherName, 
         created_by: userId,
       });
       if (sigErr) throw sigErr;
-      const signUrl = `${window.location.origin}/ratecon/sign?token=${sigToken}`;
+      // Use stable public app URL — window.location.origin would be lovable.dev
+      // when dispatcher is using the editor, which is not accessible to carriers.
+      const PROJECT_ID = "0875e788-d4e0-4e63-a6d4-34f3e0648c0b";
+      const host = window.location.hostname;
+      const publicOrigin =
+        host.endsWith(".lovable.app") && !host.includes("lovable.dev")
+          ? window.location.origin
+          : `https://project--${PROJECT_ID}.lovable.app`;
+      const signUrl = `${publicOrigin}/ratecon/sign?token=${sigToken}`;
 
       // 4. Log pending activity
       await supabase.from("load_activity_log").insert({
