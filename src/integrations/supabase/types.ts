@@ -1379,6 +1379,7 @@ export type Database = {
           driver_id: string | null
           driver_instructions: string | null
           equipment_notes: string | null
+          factoring_enabled: boolean
           factoring_fee: number | null
           freight_class: string | null
           gross_revenue: number
@@ -1438,6 +1439,7 @@ export type Database = {
           driver_id?: string | null
           driver_instructions?: string | null
           equipment_notes?: string | null
+          factoring_enabled?: boolean
           factoring_fee?: number | null
           freight_class?: string | null
           gross_revenue?: number
@@ -1497,6 +1499,7 @@ export type Database = {
           driver_id?: string | null
           driver_instructions?: string | null
           equipment_notes?: string | null
+          factoring_enabled?: boolean
           factoring_fee?: number | null
           freight_class?: string | null
           gross_revenue?: number

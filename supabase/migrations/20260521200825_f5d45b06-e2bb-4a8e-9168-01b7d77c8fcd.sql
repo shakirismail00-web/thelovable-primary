@@ -1,0 +1,1 @@
+ALTER TABLE public.loads ADD COLUMN IF NOT EXISTS factoring_enabled boolean NOT NULL DEFAULT true;
