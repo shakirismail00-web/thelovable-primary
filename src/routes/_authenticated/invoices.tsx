@@ -23,7 +23,6 @@ import {
   updateCarrierPayment,
   regenerateAllLoadAccounting,
 } from "@/lib/invoices";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import {
   AlertTriangle, TrendingUp, TrendingDown, DollarSign, Clock,
