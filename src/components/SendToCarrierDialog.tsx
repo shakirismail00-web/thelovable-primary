@@ -92,15 +92,20 @@ export function SendToCarrierDialog({ open, onOpenChange, load, dispatcherName, 
         created_by: userId,
       });
       if (sigErr) throw sigErr;
-      // Use stable public app URL — window.location.origin would be lovable.dev
-      // when dispatcher is using the editor, which is not accessible to carriers.
+      // Use a public API URL for the carrier-facing signature flow. Editor/preview
+      // app URLs can require a Lovable login, while /api/public routes are external-safe.
       const PROJECT_ID = "0875e788-d4e0-4e63-a6d4-34f3e0648c0b";
       const host = window.location.hostname;
+      const isStableLovableHost = host.startsWith("project--") && host.endsWith(".lovable.app");
+      const isCustomPublicHost =
+        !host.includes("lovable") &&
+        host !== "localhost" &&
+        host !== "127.0.0.1";
       const publicOrigin =
-        host.endsWith(".lovable.app") && !host.includes("lovable.dev")
+        isStableLovableHost || isCustomPublicHost
           ? window.location.origin
-          : `https://project--${PROJECT_ID}.lovable.app`;
-      const signUrl = `${publicOrigin}/ratecon/sign?token=${sigToken}`;
+          : `https://project--${PROJECT_ID}-dev.lovable.app`;
+      const signUrl = `${publicOrigin}/api/public/ratecon/sign?token=${sigToken}`;
 
       // 4. Log pending activity
       await supabase.from("load_activity_log").insert({
