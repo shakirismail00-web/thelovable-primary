@@ -26,6 +26,7 @@ import { Route as AuthenticatedCarriersCarrierIdRouteImport } from './routes/_au
 import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin/users'
 import { Route as AuthenticatedAdminFinanceRouteImport } from './routes/_authenticated/admin/finance'
 import { Route as AuthenticatedAdminEmailSettingsRouteImport } from './routes/_authenticated/admin/email-settings'
+import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
 import { Route as AuthenticatedInvoicesCustomerInvoiceIdRouteImport } from './routes/_authenticated/invoices_.customer.$invoiceId'
 import { Route as AuthenticatedInvoicesCarrierPaymentIdRouteImport } from './routes/_authenticated/invoices_.carrier.$paymentId'
 
@@ -118,6 +119,12 @@ const AuthenticatedAdminEmailSettingsRoute =
     path: '/admin/email-settings',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const LovableEmailQueueProcessRoute =
+  LovableEmailQueueProcessRouteImport.update({
+    id: '/lovable/email/queue/process',
+    path: '/lovable/email/queue/process',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AuthenticatedInvoicesCustomerInvoiceIdRoute =
   AuthenticatedInvoicesCustomerInvoiceIdRouteImport.update({
     id: '/invoices_/customer/$invoiceId',
@@ -150,6 +157,7 @@ export interface FileRoutesByFullPath {
   '/shippers/$shipperId': typeof AuthenticatedShippersShipperIdRoute
   '/invoices/carrier/$paymentId': typeof AuthenticatedInvoicesCarrierPaymentIdRoute
   '/invoices/customer/$invoiceId': typeof AuthenticatedInvoicesCustomerInvoiceIdRoute
+  '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -170,6 +178,7 @@ export interface FileRoutesByTo {
   '/shippers/$shipperId': typeof AuthenticatedShippersShipperIdRoute
   '/invoices/carrier/$paymentId': typeof AuthenticatedInvoicesCarrierPaymentIdRoute
   '/invoices/customer/$invoiceId': typeof AuthenticatedInvoicesCustomerInvoiceIdRoute
+  '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -192,6 +201,7 @@ export interface FileRoutesById {
   '/_authenticated/shippers_/$shipperId': typeof AuthenticatedShippersShipperIdRoute
   '/_authenticated/invoices_/carrier/$paymentId': typeof AuthenticatedInvoicesCarrierPaymentIdRoute
   '/_authenticated/invoices_/customer/$invoiceId': typeof AuthenticatedInvoicesCustomerInvoiceIdRoute
+  '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -214,6 +224,7 @@ export interface FileRouteTypes {
     | '/shippers/$shipperId'
     | '/invoices/carrier/$paymentId'
     | '/invoices/customer/$invoiceId'
+    | '/lovable/email/queue/process'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -234,6 +245,7 @@ export interface FileRouteTypes {
     | '/shippers/$shipperId'
     | '/invoices/carrier/$paymentId'
     | '/invoices/customer/$invoiceId'
+    | '/lovable/email/queue/process'
   id:
     | '__root__'
     | '/'
@@ -255,6 +267,7 @@ export interface FileRouteTypes {
     | '/_authenticated/shippers_/$shipperId'
     | '/_authenticated/invoices_/carrier/$paymentId'
     | '/_authenticated/invoices_/customer/$invoiceId'
+    | '/lovable/email/queue/process'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -262,6 +275,7 @@ export interface RootRouteChildren {
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   LoginRoute: typeof LoginRoute
   SignupRoute: typeof SignupRoute
+  LovableEmailQueueProcessRoute: typeof LovableEmailQueueProcessRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -385,6 +399,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminEmailSettingsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/lovable/email/queue/process': {
+      id: '/lovable/email/queue/process'
+      path: '/lovable/email/queue/process'
+      fullPath: '/lovable/email/queue/process'
+      preLoaderRoute: typeof LovableEmailQueueProcessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/invoices_/customer/$invoiceId': {
       id: '/_authenticated/invoices_/customer/$invoiceId'
       path: '/invoices/customer/$invoiceId'
@@ -449,6 +470,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   LoginRoute: LoginRoute,
   SignupRoute: SignupRoute,
+  LovableEmailQueueProcessRoute: LovableEmailQueueProcessRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
