@@ -273,7 +273,6 @@ function LoadDetailPage() {
       const dispatcherName = profileMap.get(load.assigned_dispatcher_id) || "—";
       let doc;
       let prefix: string;
-      let invoiceTotal = 0;
       if (kind === "rate_confirmation") {
         doc = generateRateCon(load, dispatcherName);
         prefix = "RateCon";
@@ -287,11 +286,6 @@ function LoadDetailPage() {
         const dueDate = new Date(invDate.getTime() + 30 * 24 * 60 * 60 * 1000);
         doc = generateInvoice(load, { invoiceNumber: invNum, invoiceDate: invDate, dueDate, paymentTerms: terms });
         prefix = `Invoice-${invNum}`;
-        invoiceTotal =
-          Number(load.gross_revenue || 0) +
-          Number(load.detention || 0) +
-          Number(load.lumper_fee || 0) +
-          Number(load.layover || 0);
       }
       const blob = doc.output("blob");
       const fileName = `${prefix}-${load.load_number}-${Date.now()}.pdf`;
