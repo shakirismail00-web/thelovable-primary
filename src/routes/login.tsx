@@ -8,6 +8,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import {
   Truck, ArrowRight, Radar, Route as RouteIcon, BarChart3, Sparkles, ShieldCheck, Mail, Lock,
 } from "lucide-react";
+import { StellarshipMark } from "@/components/brand/StellarshipLogo";
 import { toast } from "sonner";
 
 type Search = { redirect?: string };
@@ -61,12 +62,14 @@ function LoginPage() {
         {/* LEFT — brand / story */}
         <section className="hidden lg:flex flex-col justify-between p-12 xl:p-16 relative">
           <div className="flex items-center gap-3 animate-fade-in">
-            <div className="h-10 w-10 rounded-lg bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center shadow-[0_0_30px_rgba(245,166,35,0.35)]">
-              <Truck className="h-5 w-5 text-primary-foreground" strokeWidth={2.25} />
-            </div>
+            <StellarshipMark size={40} />
             <div className="leading-tight">
-              <div className="text-[15px] font-semibold tracking-tight text-white">Stellarship</div>
-              <div className="text-[10px] uppercase tracking-[0.18em] text-white/40">Transportation OS</div>
+              <div className="text-[15px] font-semibold tracking-[0.18em] text-white" style={{ fontFamily: "'Exo 2', system-ui, sans-serif" }}>
+                STELLARSHIP
+              </div>
+              <div className="text-[10px] uppercase tracking-[0.38em] text-primary/80" style={{ fontFamily: "'Exo 2', system-ui, sans-serif" }}>
+                Logistics
+              </div>
             </div>
           </div>
 
@@ -118,10 +121,10 @@ function LoginPage() {
           <div className="w-full max-w-[420px] animate-fade-in" style={{ animationDelay: "150ms", animationFillMode: "both" }}>
             {/* Mobile brand */}
             <div className="lg:hidden flex items-center justify-center gap-2.5 mb-8">
-              <div className="h-9 w-9 rounded-lg bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center">
-                <Truck className="h-4 w-4 text-primary-foreground" />
-              </div>
-              <span className="text-[15px] font-semibold tracking-tight text-white">Stellarship TMS</span>
+              <StellarshipMark size={36} />
+              <span className="text-[15px] font-semibold tracking-[0.18em] text-white" style={{ fontFamily: "'Exo 2', system-ui, sans-serif" }}>
+                STELLARSHIP
+              </span>
             </div>
 
             <div className="relative">

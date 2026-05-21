@@ -2,6 +2,7 @@ import { createFileRoute, redirect, Outlet, Link, useRouterState, useNavigate } 
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { Truck, LayoutDashboard, Package, Users, Building2, FileText, LogOut, UserCog, Percent, Mail, Wallet, PackageCheck } from "lucide-react";
+import { StellarshipMark } from "@/components/brand/StellarshipLogo";
 
 export const Route = createFileRoute("/_authenticated")({
   beforeLoad: async ({ location }) => {
@@ -51,13 +52,15 @@ function AuthedLayout() {
     <div className="min-h-screen flex bg-background text-foreground">
       <aside className="app-sidebar relative w-[232px] shrink-0 flex flex-col">
         {/* Brand */}
-        <div className="px-5 pt-5 pb-4 flex items-center gap-2.5">
-          <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-primary/25 to-primary/5 ring-1 ring-primary/30 flex items-center justify-center">
-            <Truck className="h-4 w-4 text-primary" />
-          </div>
+        <div className="px-5 pt-5 pb-4 flex items-center gap-3">
+          <StellarshipMark size={28} />
           <div className="leading-tight">
-            <div className="text-[13px] font-semibold tracking-tight text-foreground">Stellarship</div>
-            <div className="text-[9px] uppercase tracking-[0.18em] text-muted-foreground/70">TMS</div>
+            <div className="text-[13px] font-semibold tracking-[0.16em] text-foreground" style={{ fontFamily: "'Exo 2', system-ui, sans-serif" }}>
+              STELLARSHIP
+            </div>
+            <div className="text-[9px] uppercase tracking-[0.32em] text-primary/80" style={{ fontFamily: "'Exo 2', system-ui, sans-serif" }}>
+              Logistics
+            </div>
           </div>
         </div>
 
