@@ -661,6 +661,77 @@ export type Database = {
         }
         Relationships: []
       }
+      company_expenses: {
+        Row: {
+          amount: number
+          category_id: string | null
+          created_at: string
+          created_by: string | null
+          deleted_at: string | null
+          due_date: string | null
+          expense_date: string
+          frequency: Database["public"]["Enums"]["expense_frequency"] | null
+          id: string
+          next_due_date: string | null
+          notes: string | null
+          payment_method: string | null
+          receipt_path: string | null
+          recurring: boolean
+          status: Database["public"]["Enums"]["expense_status"]
+          title: string
+          updated_at: string
+          vendor: string | null
+        }
+        Insert: {
+          amount?: number
+          category_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          deleted_at?: string | null
+          due_date?: string | null
+          expense_date?: string
+          frequency?: Database["public"]["Enums"]["expense_frequency"] | null
+          id?: string
+          next_due_date?: string | null
+          notes?: string | null
+          payment_method?: string | null
+          receipt_path?: string | null
+          recurring?: boolean
+          status?: Database["public"]["Enums"]["expense_status"]
+          title: string
+          updated_at?: string
+          vendor?: string | null
+        }
+        Update: {
+          amount?: number
+          category_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          deleted_at?: string | null
+          due_date?: string | null
+          expense_date?: string
+          frequency?: Database["public"]["Enums"]["expense_frequency"] | null
+          id?: string
+          next_due_date?: string | null
+          notes?: string | null
+          payment_method?: string | null
+          receipt_path?: string | null
+          recurring?: boolean
+          status?: Database["public"]["Enums"]["expense_status"]
+          title?: string
+          updated_at?: string
+          vendor?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_expenses_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "expense_categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       customer_invoices: {
         Row: {
           amount: number
@@ -919,6 +990,110 @@ export type Database = {
           used_at?: string | null
         }
         Relationships: []
+      }
+      expense_audit_log: {
+        Row: {
+          action: string
+          actor_user_id: string | null
+          created_at: string
+          expense_id: string | null
+          field_changed: string | null
+          id: string
+          new_value: string | null
+          old_value: string | null
+        }
+        Insert: {
+          action: string
+          actor_user_id?: string | null
+          created_at?: string
+          expense_id?: string | null
+          field_changed?: string | null
+          id?: string
+          new_value?: string | null
+          old_value?: string | null
+        }
+        Update: {
+          action?: string
+          actor_user_id?: string | null
+          created_at?: string
+          expense_id?: string | null
+          field_changed?: string | null
+          id?: string
+          new_value?: string | null
+          old_value?: string | null
+        }
+        Relationships: []
+      }
+      expense_categories: {
+        Row: {
+          color: string | null
+          created_at: string
+          icon: string | null
+          id: string
+          is_default: boolean
+          name: string
+          sort_order: number
+          updated_at: string
+        }
+        Insert: {
+          color?: string | null
+          created_at?: string
+          icon?: string | null
+          id?: string
+          is_default?: boolean
+          name: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          color?: string | null
+          created_at?: string
+          icon?: string | null
+          id?: string
+          is_default?: boolean
+          name?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      expense_files: {
+        Row: {
+          created_at: string
+          expense_id: string
+          file_name: string | null
+          file_path: string
+          id: string
+          mime_type: string | null
+          uploaded_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          expense_id: string
+          file_name?: string | null
+          file_path: string
+          id?: string
+          mime_type?: string | null
+          uploaded_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          expense_id?: string
+          file_name?: string | null
+          file_path?: string
+          id?: string
+          mime_type?: string | null
+          uploaded_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "expense_files_expense_id_fkey"
+            columns: ["expense_id"]
+            isOneToOne: false
+            referencedRelation: "company_expenses"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       factoring_companies: {
         Row: {
@@ -2213,6 +2388,8 @@ export type Database = {
         | "overdue"
         | "collections"
         | "ready"
+      expense_frequency: "weekly" | "monthly" | "quarterly" | "yearly"
+      expense_status: "paid" | "pending" | "overdue"
       invoice_kind: "customer" | "carrier"
       invoice_status: "pending" | "paid"
       load_document_type:
@@ -2390,6 +2567,8 @@ export const Constants = {
         "collections",
         "ready",
       ],
+      expense_frequency: ["weekly", "monthly", "quarterly", "yearly"],
+      expense_status: ["paid", "pending", "overdue"],
       invoice_kind: ["customer", "carrier"],
       invoice_status: ["pending", "paid"],
       load_document_type: [
