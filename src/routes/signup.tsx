@@ -45,11 +45,12 @@ function SignupPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-background px-4">
       <div className="w-full max-w-md">
-        <div className="flex items-center gap-2 justify-center mb-8">
-          <div className="h-10 w-10 rounded-md bg-primary/15 flex items-center justify-center">
-            <Truck className="h-5 w-5 text-primary" />
+        <div className="flex items-center gap-3 justify-center mb-8">
+          <StellarshipMark size={40} />
+          <div className="leading-tight text-left">
+            <div className="text-[15px] font-semibold tracking-[0.18em]" style={{ fontFamily: "'Exo 2', system-ui, sans-serif" }}>STELLARSHIP</div>
+            <div className="text-[10px] uppercase tracking-[0.38em] text-primary" style={{ fontFamily: "'Exo 2', system-ui, sans-serif" }}>Logistics</div>
           </div>
-          <span className="text-xl font-semibold tracking-tight">Stellarship TMS</span>
         </div>
         <div className="rounded-lg border border-border bg-card p-6 shadow-xl">
           <h1 className="text-xl font-semibold mb-1">Create account</h1>
