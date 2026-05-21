@@ -164,6 +164,41 @@ export async function fetchFactoringCompanies() {
   return data ?? [];
 }
 
+export async function regenerateAccountingForLoad(loadId: string) {
+  const { data: load, error } = await supabase
+    .from("loads")
+    .select("id, status")
+    .eq("id", loadId)
+    .maybeSingle();
+  if (error) throw error;
+  if (!load) throw new Error("Load not found");
+
+  const { error: updateError } = await supabase
+    .from("loads")
+    .update({ status: load.status })
+    .eq("id", load.id);
+  if (updateError) throw updateError;
+}
+
+export async function regenerateAllLoadAccounting() {
+  const { data: loads, error } = await supabase
+    .from("loads")
+    .select("id, status")
+    .or("shipper_id.not.is.null,customer_name.not.is.null,gross_revenue.gt.0,carrier_id.not.is.null")
+    .limit(500);
+  if (error) throw error;
+
+  for (const load of loads ?? []) {
+    const { error: updateError } = await supabase
+      .from("loads")
+      .update({ status: load.status })
+      .eq("id", load.id);
+    if (updateError) throw updateError;
+  }
+
+  return { count: loads?.length ?? 0 };
+}
+
 // KPIs ----------------------------------------------------------------------
 
 export type FinanceKpis = {
