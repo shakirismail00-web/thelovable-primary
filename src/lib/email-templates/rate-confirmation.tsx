@@ -1,10 +1,11 @@
 import {
-  Body, Button, Container, Head, Heading, Hr, Html, Link, Preview, Section, Text,
+  Body, Button, Container, Head, Heading, Hr, Html, Img, Link, Preview, Section, Text,
 } from "@react-email/components";
 import type { TemplateEntry } from "./registry";
 
 const SITE_NAME = "Stellarship Logistics";
 const SUPPORT_EMAIL = "support@stellarship.com";
+const LOGO_URL = "https://kjrtwvylfnsmwyycjipp.supabase.co/storage/v1/object/public/brand-assets/stellarship-logo-v1.png";
 
 interface RateConfirmationEmailProps {
   carrierName?: string;
@@ -53,7 +54,9 @@ const RateConfirmationEmail = ({
                   <table style={{ borderCollapse: "collapse" }}>
                     <tbody>
                       <tr>
-                        <td style={logoBox}>🚚</td>
+                        <td style={logoBox}>
+                          <Img src={LOGO_URL} alt="Stellarship Logistics" width="32" height="32" style={{ display: "block", border: 0 }} />
+                        </td>
                         <td style={{ paddingLeft: 12, verticalAlign: "middle" }}>
                           <div style={brandName}>{SITE_NAME}</div>
                           <div style={brandTag}>Transportation Management</div>
