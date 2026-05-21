@@ -19,10 +19,25 @@ interface RateConfirmationEmailProps {
   dispatcherName?: string;
   message?: string;
   downloadUrl?: string;
+  signUrl?: string;
 }
 
 const RateConfirmationEmail = ({
   carrierName,
+  loadNumber,
+  origin,
+  destination,
+  pickupDate,
+  deliveryDate,
+  rate,
+  equipment,
+  commodity,
+  weight,
+  dispatcherName,
+  message,
+  downloadUrl,
+  signUrl,
+}: RateConfirmationEmailProps) => (
   loadNumber,
   origin,
   destination,
