@@ -103,11 +103,13 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <AuthInvalidator />
-        <Outlet />
-        <Toaster position="top-right" richColors />
-      </AuthProvider>
+      <AppSettingsProvider>
+        <AuthProvider>
+          <AuthInvalidator />
+          <Outlet />
+          <Toaster position="top-right" richColors />
+        </AuthProvider>
+      </AppSettingsProvider>
     </QueryClientProvider>
   );
 }
