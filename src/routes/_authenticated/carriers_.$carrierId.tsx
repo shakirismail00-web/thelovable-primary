@@ -864,7 +864,7 @@ function CommentsTab({ carrierId, userId, isSuperAdmin }: { carrierId: string; u
                   <div className="text-sm font-medium inline-flex items-center gap-2">
                     {c.pinned && <Pin className="h-3 w-3 text-primary" />}
                     {author?.full_name || author?.email || "Unknown"}
-                    <SentimentBadge s={c.sentiment} />
+                    <SentimentBadge s={c.sentiment ?? "neutral"} />
                     {c.tag && <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground">#{c.tag}</span>}
                   </div>
                   <div className="flex items-center gap-1">
