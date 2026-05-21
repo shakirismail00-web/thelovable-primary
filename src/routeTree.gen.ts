@@ -19,6 +19,7 @@ import { Route as AuthenticatedInvoicesRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedDriversRouteImport } from './routes/_authenticated/drivers'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedCarriersRouteImport } from './routes/_authenticated/carriers'
+import { Route as AuthenticatedShippersShipperIdRouteImport } from './routes/_authenticated/shippers_.$shipperId'
 import { Route as AuthenticatedLoadsNewRouteImport } from './routes/_authenticated/loads_.new'
 import { Route as AuthenticatedLoadsLoadNumberRouteImport } from './routes/_authenticated/loads_.$loadNumber'
 import { Route as AuthenticatedCarriersCarrierIdRouteImport } from './routes/_authenticated/carriers_.$carrierId'
@@ -74,6 +75,12 @@ const AuthenticatedCarriersRoute = AuthenticatedCarriersRouteImport.update({
   path: '/carriers',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedShippersShipperIdRoute =
+  AuthenticatedShippersShipperIdRouteImport.update({
+    id: '/shippers_/$shipperId',
+    path: '/shippers/$shipperId',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedLoadsNewRoute = AuthenticatedLoadsNewRouteImport.update({
   id: '/loads_/new',
   path: '/loads/new',
@@ -118,6 +125,7 @@ export interface FileRoutesByFullPath {
   '/carriers/$carrierId': typeof AuthenticatedCarriersCarrierIdRoute
   '/loads/$loadNumber': typeof AuthenticatedLoadsLoadNumberRoute
   '/loads/new': typeof AuthenticatedLoadsNewRoute
+  '/shippers/$shipperId': typeof AuthenticatedShippersShipperIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -134,6 +142,7 @@ export interface FileRoutesByTo {
   '/carriers/$carrierId': typeof AuthenticatedCarriersCarrierIdRoute
   '/loads/$loadNumber': typeof AuthenticatedLoadsLoadNumberRoute
   '/loads/new': typeof AuthenticatedLoadsNewRoute
+  '/shippers/$shipperId': typeof AuthenticatedShippersShipperIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -152,6 +161,7 @@ export interface FileRoutesById {
   '/_authenticated/carriers_/$carrierId': typeof AuthenticatedCarriersCarrierIdRoute
   '/_authenticated/loads_/$loadNumber': typeof AuthenticatedLoadsLoadNumberRoute
   '/_authenticated/loads_/new': typeof AuthenticatedLoadsNewRoute
+  '/_authenticated/shippers_/$shipperId': typeof AuthenticatedShippersShipperIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -170,6 +180,7 @@ export interface FileRouteTypes {
     | '/carriers/$carrierId'
     | '/loads/$loadNumber'
     | '/loads/new'
+    | '/shippers/$shipperId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -186,6 +197,7 @@ export interface FileRouteTypes {
     | '/carriers/$carrierId'
     | '/loads/$loadNumber'
     | '/loads/new'
+    | '/shippers/$shipperId'
   id:
     | '__root__'
     | '/'
@@ -203,6 +215,7 @@ export interface FileRouteTypes {
     | '/_authenticated/carriers_/$carrierId'
     | '/_authenticated/loads_/$loadNumber'
     | '/_authenticated/loads_/new'
+    | '/_authenticated/shippers_/$shipperId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -284,6 +297,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCarriersRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/shippers_/$shipperId': {
+      id: '/_authenticated/shippers_/$shipperId'
+      path: '/shippers/$shipperId'
+      fullPath: '/shippers/$shipperId'
+      preLoaderRoute: typeof AuthenticatedShippersShipperIdRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/loads_/new': {
       id: '/_authenticated/loads_/new'
       path: '/loads/new'
@@ -334,6 +354,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedCarriersCarrierIdRoute: typeof AuthenticatedCarriersCarrierIdRoute
   AuthenticatedLoadsLoadNumberRoute: typeof AuthenticatedLoadsLoadNumberRoute
   AuthenticatedLoadsNewRoute: typeof AuthenticatedLoadsNewRoute
+  AuthenticatedShippersShipperIdRoute: typeof AuthenticatedShippersShipperIdRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
@@ -348,6 +369,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedCarriersCarrierIdRoute: AuthenticatedCarriersCarrierIdRoute,
   AuthenticatedLoadsLoadNumberRoute: AuthenticatedLoadsLoadNumberRoute,
   AuthenticatedLoadsNewRoute: AuthenticatedLoadsNewRoute,
+  AuthenticatedShippersShipperIdRoute: AuthenticatedShippersShipperIdRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(

@@ -185,7 +185,7 @@ function GeneralTab({ shipper, canEdit }: { shipper: Record<string, unknown>; ca
 
   const save = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from("shippers").update(form).eq("id", s.id as string);
+      const { error } = await supabase.from("shippers").update({ ...form, status: form.status as "approved" | "pending" }).eq("id", s.id as string);
       if (error) throw error;
     },
     onSuccess: () => { qc.invalidateQueries({ queryKey: ["shipper", s.id] }); toast.success("Saved"); },
