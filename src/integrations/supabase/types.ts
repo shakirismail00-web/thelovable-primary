@@ -1584,6 +1584,7 @@ export type Database = {
           receiver_company: string | null
           receiver_contact: string | null
           receiver_phone: string | null
+          shipment_id: string | null
           shipper_id: string | null
           special_handling: string | null
           status: Database["public"]["Enums"]["load_status"]
@@ -1644,6 +1645,7 @@ export type Database = {
           receiver_company?: string | null
           receiver_contact?: string | null
           receiver_phone?: string | null
+          shipment_id?: string | null
           shipper_id?: string | null
           special_handling?: string | null
           status?: Database["public"]["Enums"]["load_status"]
@@ -1704,6 +1706,7 @@ export type Database = {
           receiver_company?: string | null
           receiver_contact?: string | null
           receiver_phone?: string | null
+          shipment_id?: string | null
           shipper_id?: string | null
           special_handling?: string | null
           status?: Database["public"]["Enums"]["load_status"]
@@ -1726,6 +1729,13 @@ export type Database = {
             columns: ["driver_id"]
             isOneToOne: false
             referencedRelation: "drivers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "loads_shipment_id_fkey"
+            columns: ["shipment_id"]
+            isOneToOne: false
+            referencedRelation: "shipments"
             referencedColumns: ["id"]
           },
           {
@@ -1894,50 +1904,89 @@ export type Database = {
         Row: {
           assigned_dispatcher_id: string | null
           carrier_id: string | null
+          commodity: string | null
           created_at: string
+          created_by_user_id: string | null
+          customer_rate: number | null
           customer_reference: string | null
           deleted_at: string | null
+          delivery_address: string | null
+          delivery_time: string | null
+          destination: string | null
           driver_id: string | null
           id: string
           internal_notes: string | null
           last_status_update: string
-          load_id: string
+          load_id: string | null
+          notes: string | null
+          origin: string | null
+          pallet_count: number | null
+          pickup_address: string | null
+          pickup_time: string | null
+          piece_count: number | null
           shipment_number: string
           shipper_id: string | null
           status: Database["public"]["Enums"]["shipment_status"]
           updated_at: string
+          weight_lbs: number | null
         }
         Insert: {
           assigned_dispatcher_id?: string | null
           carrier_id?: string | null
+          commodity?: string | null
           created_at?: string
+          created_by_user_id?: string | null
+          customer_rate?: number | null
           customer_reference?: string | null
           deleted_at?: string | null
+          delivery_address?: string | null
+          delivery_time?: string | null
+          destination?: string | null
           driver_id?: string | null
           id?: string
           internal_notes?: string | null
           last_status_update?: string
-          load_id: string
+          load_id?: string | null
+          notes?: string | null
+          origin?: string | null
+          pallet_count?: number | null
+          pickup_address?: string | null
+          pickup_time?: string | null
+          piece_count?: number | null
           shipment_number: string
           shipper_id?: string | null
           status?: Database["public"]["Enums"]["shipment_status"]
           updated_at?: string
+          weight_lbs?: number | null
         }
         Update: {
           assigned_dispatcher_id?: string | null
           carrier_id?: string | null
+          commodity?: string | null
           created_at?: string
+          created_by_user_id?: string | null
+          customer_rate?: number | null
           customer_reference?: string | null
           deleted_at?: string | null
+          delivery_address?: string | null
+          delivery_time?: string | null
+          destination?: string | null
           driver_id?: string | null
           id?: string
           internal_notes?: string | null
           last_status_update?: string
-          load_id?: string
+          load_id?: string | null
+          notes?: string | null
+          origin?: string | null
+          pallet_count?: number | null
+          pickup_address?: string | null
+          pickup_time?: string | null
+          piece_count?: number | null
           shipment_number?: string
           shipper_id?: string | null
           status?: Database["public"]["Enums"]["shipment_status"]
           updated_at?: string
+          weight_lbs?: number | null
         }
         Relationships: []
       }
@@ -2502,6 +2551,9 @@ export type Database = {
         | "delivered"
         | "cancelled"
         | "delayed"
+        | "open"
+        | "posted"
+        | "covered"
       truck_type:
         | "dry_van"
         | "reefer"
@@ -2693,6 +2745,9 @@ export const Constants = {
         "delivered",
         "cancelled",
         "delayed",
+        "open",
+        "posted",
+        "covered",
       ],
       truck_type: [
         "dry_van",

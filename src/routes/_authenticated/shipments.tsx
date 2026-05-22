@@ -8,23 +8,24 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { fmtUSD, fmtNum, exportCsv } from "@/lib/format";
-import { Package, Truck, CheckCircle2, Clock, AlertTriangle, DollarSign, Download, Search } from "lucide-react";
+import { Package, CheckCircle2, Radio, XCircle, DollarSign, Download, Search, Plus, Inbox } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/shipments")({ component: ShipmentsPage });
 
 const STATUS_COLOR: Record<string, string> = {
+  open: "bg-primary/15 text-primary",
+  posted: "bg-chart-3/20 text-chart-3",
+  covered: "bg-success/15 text-success",
+  cancelled: "bg-destructive/15 text-destructive",
+  // legacy values (rows synced from loads before workflow change)
   pending: "bg-warning/15 text-warning",
   booked: "bg-primary/15 text-primary",
-  assigned: "bg-primary/15 text-primary",
-  picked_up: "bg-chart-3/20 text-chart-3",
   in_transit: "bg-chart-3/20 text-chart-3",
-  at_delivery: "bg-chart-3/20 text-chart-3",
   delivered: "bg-success/15 text-success",
-  cancelled: "bg-destructive/15 text-destructive",
-  delayed: "bg-destructive/15 text-destructive",
 };
 
-const STATUSES = ["pending","booked","assigned","picked_up","in_transit","at_delivery","delivered","cancelled","delayed"] as const;
+const STATUSES = ["open", "posted", "covered", "cancelled"] as const;
+const LEGACY_STATUSES = ["pending", "booked", "in_transit", "delivered"] as const;
 
 function ShipmentBadge({ status }: { status: string }) {
   return (
@@ -70,7 +71,7 @@ function ShipmentsPage() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("shipments")
-        .select("*, loads(load_number,origin,destination,pickup_date,delivery_date,gross_revenue,carrier_pay,weight_lbs,commodity,total_miles), shippers(name), carriers(name), drivers(name)")
+        .select("*, shippers(name), loads(load_number)")
         .order("created_at", { ascending: false });
       if (error) throw error;
       return data ?? [];
@@ -85,18 +86,16 @@ function ShipmentsPage() {
   const rows = shipmentsQ.data ?? [];
 
   const kpis = useMemo(() => {
-    let total = 0, active = 0, delivered = 0, inTransit = 0, delayed = 0, revenue = 0;
+    let open = 0, posted = 0, covered = 0, cancelled = 0, revenue = 0;
     rows.forEach((r) => {
-      total++;
       const s = r.status as string;
-      if (s === "delivered") delivered++;
-      else if (s === "cancelled") {} else active++;
-      if (s === "in_transit" || s === "picked_up" || s === "at_delivery") inTransit++;
-      if (s === "delayed") delayed++;
-      const l = (r as unknown as { loads?: { gross_revenue?: number } }).loads;
-      revenue += Number(l?.gross_revenue || 0);
+      if (s === "open") open++;
+      else if (s === "posted") posted++;
+      else if (s === "covered" || s === "booked" || s === "in_transit" || s === "delivered") covered++;
+      else if (s === "cancelled") cancelled++;
+      revenue += Number((r as { customer_rate?: number }).customer_rate || 0);
     });
-    return { total, active, delivered, inTransit, delayed, revenue };
+    return { open, posted, covered, cancelled, revenue, total: rows.length };
   }, [rows]);
 
   const filtered = useMemo(() => {
@@ -105,9 +104,9 @@ function ShipmentsPage() {
       if (status !== "all" && r.status !== status) return false;
       if (shipperFilter !== "all" && r.shipper_id !== shipperFilter) return false;
       if (!term) return true;
-      const l = (r as unknown as { loads?: { load_number?: string; origin?: string; destination?: string; commodity?: string } }).loads;
       const ship = (r as unknown as { shippers?: { name?: string } }).shippers?.name || "";
-      const hay = [r.shipment_number, l?.load_number, l?.origin, l?.destination, l?.commodity, ship].join(" ").toLowerCase();
+      const rr = r as unknown as { origin?: string; destination?: string; commodity?: string; customer_reference?: string };
+      const hay = [r.shipment_number, ship, rr.origin, rr.destination, rr.commodity, rr.customer_reference].join(" ").toLowerCase();
       return hay.includes(term);
     });
   }, [rows, q, status, shipperFilter]);
@@ -117,21 +116,20 @@ function ShipmentsPage() {
 
   const onExport = () => {
     exportCsv("shipments.csv", filtered.map((r) => {
-      const l = (r as unknown as { loads?: Record<string, unknown> }).loads || {};
+      const rr = r as unknown as { origin?: string; destination?: string; pickup_time?: string; delivery_time?: string; commodity?: string; weight_lbs?: number; customer_rate?: number; customer_reference?: string };
       return {
         shipment_id: r.shipment_number,
-        load_id: (l as { load_number?: string }).load_number ?? "",
         shipper: (r as unknown as { shippers?: { name?: string } }).shippers?.name ?? "",
-        origin: (l as { origin?: string }).origin ?? "",
-        destination: (l as { destination?: string }).destination ?? "",
-        pickup_date: (l as { pickup_date?: string }).pickup_date ?? "",
-        delivery_date: (l as { delivery_date?: string }).delivery_date ?? "",
+        origin: rr.origin ?? "",
+        destination: rr.destination ?? "",
+        pickup_time: rr.pickup_time ?? "",
+        delivery_time: rr.delivery_time ?? "",
         status: r.status,
-        carrier: (r as unknown as { carriers?: { name?: string } }).carriers?.name ?? "",
-        driver: (r as unknown as { drivers?: { name?: string } }).drivers?.name ?? "",
-        revenue: (l as { gross_revenue?: number }).gross_revenue ?? 0,
-        weight_lbs: (l as { weight_lbs?: number }).weight_lbs ?? 0,
-        commodity: (l as { commodity?: string }).commodity ?? "",
+        commodity: rr.commodity ?? "",
+        weight_lbs: rr.weight_lbs ?? 0,
+        customer_rate: rr.customer_rate ?? 0,
+        customer_reference: rr.customer_reference ?? "",
+        linked_load: (r as unknown as { loads?: { load_number?: string } }).loads?.load_number ?? "",
       };
     }));
   };
@@ -140,34 +138,40 @@ function ShipmentsPage() {
     <>
       <PageHeader
         title="Shipments"
-        subtitle="Customer shipment records, automatically synced from loads"
+        subtitle="Freight intake — capture loads before assigning a carrier"
         actions={
-          <Button size="sm" variant="outline" onClick={onExport}>
-            <Download className="h-4 w-4 mr-1" /> Export CSV
-          </Button>
+          <div className="flex gap-2">
+            <Button size="sm" variant="outline" onClick={onExport}>
+              <Download className="h-4 w-4 mr-1" /> Export
+            </Button>
+            <Button size="sm" asChild>
+              <Link to="/shipments/new"><Plus className="h-4 w-4 mr-1" />New shipment</Link>
+            </Button>
+          </div>
         }
       />
       <PageBody>
         <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
-          <KpiCard icon={Package} label="Total" value={fmtNum(kpis.total)} />
-          <KpiCard icon={Truck} label="Active" value={fmtNum(kpis.active)} tone="primary" />
-          <KpiCard icon={CheckCircle2} label="Delivered" value={fmtNum(kpis.delivered)} tone="success" />
-          <KpiCard icon={Clock} label="In Transit" value={fmtNum(kpis.inTransit)} tone="primary" />
-          <KpiCard icon={AlertTriangle} label="Delayed" value={fmtNum(kpis.delayed)} tone="danger" />
-          <KpiCard icon={DollarSign} label="Revenue" value={fmtUSD(kpis.revenue)} tone="success" />
+          <KpiCard icon={Inbox} label="Total" value={fmtNum(kpis.total)} />
+          <KpiCard icon={Package} label="Open" value={fmtNum(kpis.open)} tone="primary" />
+          <KpiCard icon={Radio} label="Posted" value={fmtNum(kpis.posted)} tone="warning" />
+          <KpiCard icon={CheckCircle2} label="Covered" value={fmtNum(kpis.covered)} tone="success" />
+          <KpiCard icon={XCircle} label="Cancelled" value={fmtNum(kpis.cancelled)} tone="danger" />
+          <KpiCard icon={DollarSign} label="Pipeline Value" value={fmtUSD(kpis.revenue)} tone="success" />
         </div>
 
         <Card className="p-4">
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative flex-1 min-w-[220px]">
               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-              <Input className="pl-8" placeholder="Search shipment, load, shipper, lane…" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} />
+              <Input className="pl-8" placeholder="Search shipment, shipper, lane, commodity, reference…" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} />
             </div>
             <Select value={status} onValueChange={(v) => { setStatus(v); setPage(1); }}>
               <SelectTrigger className="w-44"><SelectValue placeholder="All statuses" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All statuses</SelectItem>
-                {STATUSES.map((s) => <SelectItem key={s} value={s}>{s.replace(/_/g, " ")}</SelectItem>)}
+                {STATUSES.map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                {LEGACY_STATUSES.map((s) => <SelectItem key={s} value={s}>{s.replace(/_/g, " ")} (legacy)</SelectItem>)}
               </SelectContent>
             </Select>
             <Select value={shipperFilter} onValueChange={(v) => { setShipperFilter(v); setPage(1); }}>
@@ -186,41 +190,40 @@ function ShipmentsPage() {
               <thead className="bg-muted/30 text-xs uppercase text-muted-foreground">
                 <tr>
                   <th className="text-left px-4 py-3">Shipment</th>
-                  <th className="text-left">Load</th>
                   <th className="text-left">Shipper</th>
                   <th className="text-left">Route</th>
                   <th className="text-left">Pickup</th>
                   <th className="text-left">Delivery</th>
-                  <th className="text-left">Carrier</th>
-                  <th className="text-left">Driver</th>
-                  <th className="text-right">Value</th>
-                  <th className="text-right">Weight</th>
                   <th className="text-left">Commodity</th>
+                  <th className="text-right">Weight</th>
+                  <th className="text-right">Rate</th>
+                  <th className="text-left">Linked Load</th>
                   <th className="text-left">Status</th>
                 </tr>
               </thead>
               <tbody>
                 {paged.map((r) => {
-                  const l = (r as unknown as { loads?: { load_number?: string; origin?: string; destination?: string; pickup_date?: string; delivery_date?: string; gross_revenue?: number; weight_lbs?: number; commodity?: string } }).loads;
+                  const rr = r as unknown as { origin?: string; destination?: string; pickup_time?: string; delivery_time?: string; commodity?: string; weight_lbs?: number; customer_rate?: number };
+                  const linkedLoad = (r as unknown as { loads?: { load_number?: string } }).loads?.load_number;
                   return (
                     <tr key={r.id} className="border-t border-border hover:bg-muted/20 cursor-pointer" onClick={() => navigate({ to: "/shipments/$shipmentId", params: { shipmentId: r.id } })}>
                       <td className="px-4 py-3 font-medium">{r.shipment_number}</td>
-                      <td className="text-muted-foreground">{l?.load_number ?? "—"}</td>
                       <td>{(r as unknown as { shippers?: { name?: string } }).shippers?.name ?? "—"}</td>
-                      <td className="text-muted-foreground text-xs">{l?.origin} → {l?.destination}</td>
-                      <td className="text-xs">{l?.pickup_date ?? "—"}</td>
-                      <td className="text-xs">{l?.delivery_date ?? "—"}</td>
-                      <td>{(r as unknown as { carriers?: { name?: string } }).carriers?.name ?? "—"}</td>
-                      <td>{(r as unknown as { drivers?: { name?: string } }).drivers?.name ?? "—"}</td>
-                      <td className="text-right">{fmtUSD(Number(l?.gross_revenue || 0))}</td>
-                      <td className="text-right text-muted-foreground">{fmtNum(Number(l?.weight_lbs || 0))}</td>
-                      <td className="text-muted-foreground">{l?.commodity ?? "—"}</td>
+                      <td className="text-muted-foreground text-xs">{rr.origin ?? "—"} → {rr.destination ?? "—"}</td>
+                      <td className="text-xs">{rr.pickup_time ? new Date(rr.pickup_time).toLocaleString() : "—"}</td>
+                      <td className="text-xs">{rr.delivery_time ? new Date(rr.delivery_time).toLocaleString() : "—"}</td>
+                      <td className="text-muted-foreground">{rr.commodity ?? "—"}</td>
+                      <td className="text-right text-muted-foreground">{rr.weight_lbs ? fmtNum(Number(rr.weight_lbs)) : "—"}</td>
+                      <td className="text-right">{rr.customer_rate ? fmtUSD(Number(rr.customer_rate)) : "—"}</td>
+                      <td className="text-xs text-primary">{linkedLoad ?? "—"}</td>
                       <td><ShipmentBadge status={r.status} /></td>
                     </tr>
                   );
                 })}
                 {paged.length === 0 && (
-                  <tr><td colSpan={12} className="px-4 py-10 text-center text-muted-foreground">No shipments match the current filters.</td></tr>
+                  <tr><td colSpan={10} className="px-4 py-10 text-center text-muted-foreground">
+                    {rows.length === 0 ? "No shipments yet — click \"New shipment\" to add one." : "No shipments match the current filters."}
+                  </td></tr>
                 )}
               </tbody>
             </table>
@@ -239,5 +242,3 @@ function ShipmentsPage() {
     </>
   );
 }
-
-void Link;

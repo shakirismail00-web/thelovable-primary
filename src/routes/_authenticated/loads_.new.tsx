@@ -19,6 +19,9 @@ import { ArrowLeft, Save, X, Truck, Package, Building2, User, DollarSign, Wrench
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/loads_/new")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    shipment: typeof search.shipment === "string" ? search.shipment : undefined,
+  }),
   component: NewLoadPage,
 });
 
@@ -112,20 +115,69 @@ function NewLoadPage() {
   const rates = useFinanceRates();
   const navigate = useNavigate();
   const qc = useQueryClient();
+  const search = Route.useSearch();
+  const shipmentIdParam = search.shipment;
   const [tab, setTab] = useState("details");
   const [form, setForm] = useState<FormState>(initial);
+  const [shipmentLinkId, setShipmentLinkId] = useState<string | null>(null);
 
-  // Restore + autosave draft
+  // Restore + autosave draft (skip restore when converting a shipment so prefill wins)
   useEffect(() => {
+    if (shipmentIdParam) return;
     try {
       const raw = localStorage.getItem(DRAFT_KEY);
       if (raw) setForm({ ...initial(), ...JSON.parse(raw) });
     } catch { /* noop */ }
-  }, []);
+  }, [shipmentIdParam]);
   useEffect(() => {
+    if (shipmentIdParam) return;
     const t = setTimeout(() => localStorage.setItem(DRAFT_KEY, JSON.stringify(form)), 400);
     return () => clearTimeout(t);
-  }, [form]);
+  }, [form, shipmentIdParam]);
+
+  // Pre-fill from shipment when ?shipment=<id> is present
+  const shipmentQ = useQuery({
+    queryKey: ["shipment-prefill", shipmentIdParam],
+    enabled: !!shipmentIdParam,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("shipments").select("*").eq("id", shipmentIdParam!).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+  useEffect(() => {
+    const sh = shipmentQ.data as unknown as {
+      id: string; shipment_number: string; shipper_id: string | null;
+      pickup_address: string | null; delivery_address: string | null;
+      origin: string | null; destination: string | null;
+      pickup_time: string | null; delivery_time: string | null;
+      commodity: string | null; weight_lbs: number | null;
+      pallet_count: number | null; piece_count: number | null;
+      customer_rate: number | null; notes: string | null; internal_notes: string | null;
+    } | null | undefined;
+    if (!sh) return;
+    setShipmentLinkId(sh.id);
+    const toLocal = (iso: string | null) => iso ? new Date(iso).toISOString().slice(0, 16) : "";
+    setForm((f) => ({
+      ...f,
+      load_number: f.load_number || `LD-${sh.shipment_number.replace(/^SHP-/i, "")}`,
+      shipper_id: sh.shipper_id || f.shipper_id,
+      pickup_address: sh.pickup_address || f.pickup_address,
+      delivery_address: sh.delivery_address || f.delivery_address,
+      origin: sh.origin || f.origin,
+      destination: sh.destination || f.destination,
+      pickup_time: toLocal(sh.pickup_time) || f.pickup_time,
+      delivery_time: toLocal(sh.delivery_time) || f.delivery_time,
+      commodity: sh.commodity || f.commodity,
+      weight_lbs: sh.weight_lbs != null ? String(sh.weight_lbs) : f.weight_lbs,
+      pallet_count: sh.pallet_count != null ? String(sh.pallet_count) : f.pallet_count,
+      piece_count: sh.piece_count != null ? String(sh.piece_count) : f.piece_count,
+      gross_revenue: sh.customer_rate != null ? String(sh.customer_rate) : f.gross_revenue,
+      notes: sh.notes || f.notes,
+      internal_notes: sh.internal_notes || f.internal_notes,
+    }));
+  }, [shipmentQ.data]);
+
 
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -248,11 +300,13 @@ function NewLoadPage() {
         factoring_enabled: form.factoring_enabled,
         payment_status: form.payment_status,
         invoice_status: form.invoice_status,
+        shipment_id: shipmentLinkId,
       };
       const { data, error } = await supabase.from("loads").insert(payload).select("id").single();
       if (error) throw error;
       return data;
     },
+
     onSuccess: () => {
       localStorage.removeItem(DRAFT_KEY);
       qc.invalidateQueries({ queryKey: ["loads"] });
