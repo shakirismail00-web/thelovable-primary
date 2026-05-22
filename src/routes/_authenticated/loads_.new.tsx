@@ -305,10 +305,8 @@ function NewLoadPage() {
       const { data, error } = await supabase.from("loads").insert(payload).select("id").single();
       if (error) throw error;
       return data;
-
-      if (error) throw error;
-      return data;
     },
+
     onSuccess: () => {
       localStorage.removeItem(DRAFT_KEY);
       qc.invalidateQueries({ queryKey: ["loads"] });
