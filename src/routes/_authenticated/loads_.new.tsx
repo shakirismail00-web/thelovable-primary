@@ -19,6 +19,9 @@ import { ArrowLeft, Save, X, Truck, Package, Building2, User, DollarSign, Wrench
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/loads_/new")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    shipment: typeof search.shipment === "string" ? search.shipment : undefined,
+  }),
   component: NewLoadPage,
 });
 
