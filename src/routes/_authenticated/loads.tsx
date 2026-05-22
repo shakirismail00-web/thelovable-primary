@@ -104,13 +104,17 @@ function LoadsPage() {
     <>
       <PageHeader
         title="Loads"
-        subtitle={isSuperAdmin ? "All loads across the company" : "Your assigned loads"}
+        subtitle={isSuperAdmin ? "Covered freight in execution" : "Your assigned loads"}
         actions={
-          <Button size="sm" asChild>
-            <Link to="/loads/new"><Plus className="h-4 w-4 mr-1" />New load</Link>
-          </Button>
+          <div className="flex items-center gap-3">
+            <span className="hidden md:inline text-xs text-muted-foreground">Most loads start as a Shipment</span>
+            <Button size="sm" variant="outline" asChild>
+              <Link to="/loads/new"><Plus className="h-4 w-4 mr-1" />Quick load</Link>
+            </Button>
+          </div>
         }
       />
+
       <PageBody>
         <Card className="p-3 mb-4 flex flex-col md:flex-row gap-3 md:items-center">
           <div className="relative flex-1 min-w-0">
