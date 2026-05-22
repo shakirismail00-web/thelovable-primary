@@ -300,8 +300,12 @@ function NewLoadPage() {
         factoring_enabled: form.factoring_enabled,
         payment_status: form.payment_status,
         invoice_status: form.invoice_status,
+        shipment_id: shipmentLinkId,
       };
       const { data, error } = await supabase.from("loads").insert(payload).select("id").single();
+      if (error) throw error;
+      return data;
+
       if (error) throw error;
       return data;
     },
