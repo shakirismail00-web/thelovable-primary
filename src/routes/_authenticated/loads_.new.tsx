@@ -195,8 +195,8 @@ function NewLoadPage() {
     queryFn: async () => (await supabase.from("drivers").select("*").order("name")).data ?? [],
   });
   const dispatchersQ = useQuery({
-    queryKey: ["dispatchers-all-with-commission"],
-    queryFn: async () => (await supabase.from("profiles").select("id,full_name,email,commission_pct").order("full_name")).data ?? [],
+    queryKey: ["dispatchers-all"],
+    queryFn: async () => (await supabase.from("profiles").select("id,full_name,email").order("full_name")).data ?? [],
   });
 
   const selectedShipper = shippersQ.data?.find((s) => s.id === form.shipper_id);
@@ -215,15 +215,16 @@ function NewLoadPage() {
     }));
   };
 
-  // Derived financials — uses centralized engine (fixed 2% standard factoring,
-  // 7% quick pay split 3% external / 4% internal). Detention & layover increase
-  // gross revenue; lumper / dispatcher commission / manual factoring$ / other
-  // are rolled into Other Expenses.
-  const bookedByUser = useMemo(
-    () => (dispatchersQ.data ?? []).find((d) => d.id === (form.booked_by_user_id || user?.id)),
-    [dispatchersQ.data, form.booked_by_user_id, user?.id],
-  );
-  const userCommissionPct = Number(bookedByUser?.commission_pct ?? 0);
+  // Commission for the booked-by user is fetched server-side (visible only to
+  // the user themselves or a super admin) to avoid exposing other users' rates.
+  const bookedById = form.booked_by_user_id || user?.id || null;
+  const fetchCommission = useServerFn(getDispatcherCommission);
+  const commissionQ = useQuery({
+    queryKey: ["dispatcher-commission", bookedById],
+    queryFn: () => fetchCommission({ data: { user_id: bookedById! } }),
+    enabled: !!bookedById,
+  });
+  const userCommissionPct = Number(commissionQ.data?.commission_pct ?? 0);
 
   const fin = useMemo(() => {
     const num = (v: string) => Number(v) || 0;
