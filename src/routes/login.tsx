@@ -13,6 +13,18 @@ import { toast } from "sonner";
 
 type Search = { redirect?: string };
 
+function cleanRedirectPath(value?: string) {
+  if (!value) return undefined;
+  try {
+    const base = typeof window !== "undefined" ? window.location.origin : "https://app.local";
+    const url = new URL(value, base);
+    url.searchParams.delete("__lovable_sha");
+    return `${url.pathname}${url.search}${url.hash}`;
+  } catch {
+    return value.replace(/[?&]__lovable_sha=[^&]+/, "");
+  }
+}
+
 export const Route = createFileRoute("/login")({
   validateSearch: (s: Record<string, unknown>): Search => ({
     redirect: typeof s.redirect === "string" ? s.redirect : undefined,
@@ -38,7 +50,7 @@ function LoginPage() {
       return;
     }
     toast.success("Welcome back");
-    navigate({ to: redirect ?? "/dashboard" });
+    navigate({ to: cleanRedirectPath(redirect) ?? "/dashboard" });
   }
 
   const features = [
