@@ -16,10 +16,10 @@ export const Route = createFileRoute("/_authenticated")({
 
 const mainNav = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { to: "/shipments", label: "Shipments", icon: PackageCheck },
   { to: "/loads", label: "Loads", icon: Package },
   { to: "/drivers", label: "Drivers", icon: Users },
   { to: "/carriers", label: "Carriers", icon: Truck },
-  { to: "/shipments", label: "Shipments", icon: PackageCheck },
   { to: "/shippers", label: "Shippers", icon: Building2 },
   { to: "/invoices", label: "Invoices", icon: FileText },
   { to: "/expenses", label: "Company Expenses", icon: Wallet },
